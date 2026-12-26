@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boardscope Pinterest check-up</title>
-<meta name="description" content="A one-time Pinterest account check-up: your real niche, the three things holding you back, and what to pin this month. Not open yet. Leave your email to hear when it opens.">
-<meta property="og:title" content="Boardscope: a one-time Pinterest check-up">
-<meta property="og:description" content="Your real niche, the three things holding you back, and what to pin this month. One payment, no subscription. Not open yet.">
+<title>BoardScope Pinterest check-up</title>
+<meta name="description" content="A free Pinterest account check-up: drop in your Pinterest Analytics export and see your strongest theme, what holds you back, and what to do this month. Your file never leaves your browser.">
+<meta property="og:title" content="BoardScope: a Pinterest check-up in your browser">
+<meta property="og:description" content="Drop in your Pinterest Analytics export. See your strongest theme, what holds you back, and what to do this month. Free, and your file is never uploaded.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B45F5'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='white' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='220' fill='%232B45F5'/%3E%3Cg transform='translate(512 512) scale(.64) translate(-382 -572)'%3E%3Cpath fill='white' fill-rule='evenodd' d='M0 0H240A240 240 0 0 1 240 480H0ZM0 380H310A310 310 0 0 1 310 1000H0Z'/%3E%3Crect width='160' height='1000' fill='white'/%3E%3Ccircle cx='310' cy='690' r='150' fill='%232B45F5'/%3E%3Cpath d='M549 929L726 1106' stroke='white' stroke-width='112'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: the pitch sits left, and the product itself (a marked-up report sheet,
-   pinned slightly askew) sits right. Everything below is quiet supporting text. */
+/* Layout idea: the pitch and the drop zone sit left, and the product itself (a marked-up
+   report sheet, pinned slightly askew) sits right. Everything below is quiet supporting text. */
 :root {
   --bg: #E8ECF3;
   --sheet: #FFFFFF;
@@ -78,6 +78,7 @@ body {
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
 p { margin: 0; }
+[hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 /* highlighter mark: the one moving thing on the page */
@@ -92,8 +93,9 @@ mark {
 
 /* top bar */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
-.wordmark { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
-.wordmark span { color: var(--accent); }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; display: flex; align-items: center; gap: 9px; }
+.wordmark b { color: var(--accent); font-weight: inherit; }
+.logo { height: 46px; width: auto; flex: none; fill: none; stroke: var(--ink); stroke-width: 38; stroke-linejoin: round; }
 .status {
   font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
   border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--muted);
@@ -109,27 +111,32 @@ h1 { font-weight: 800; font-size: clamp(40px, 6.2vw, 74px); line-height: .98; le
 .lede { font-size: 20px; max-width: 34em; margin-top: 26px; color: var(--ink); }
 .lede + .lede { margin-top: 12px; color: var(--muted); font-size: 18px; }
 
-form { margin-top: 34px; max-width: 520px; }
-form label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
-.field { display: flex; gap: 10px; flex-wrap: wrap; }
-input[type="email"] {
-  flex: 1 1 220px; min-width: 0;
-  font: inherit; color: var(--ink); background: var(--sheet);
-  border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 16px;
-}
-input[type="email"]::placeholder { color: var(--muted); }
-button {
-  font: inherit; font-weight: 700; cursor: pointer;
+button, .button {
+  font: inherit; font-weight: 700; cursor: pointer; display: inline-block;
   color: var(--accent-ink); background: var(--accent);
   border: 0; border-radius: 10px; padding: 14px 22px;
   transition: transform .12s ease;
 }
-button:hover { transform: translateY(-1px); }
-button:active { transform: translateY(1px); }
-.fine { font-size: 14px; color: var(--muted); margin-top: 12px; }
-#form-msg { font-size: 15px; font-weight: 700; margin-top: 12px; min-height: 1.5em; }
-#form-msg.ok { color: var(--good); }
-#form-msg.err { color: var(--bad); }
+button:hover, .button:hover { transform: translateY(-1px); }
+button:active, .button:active { transform: translateY(1px); }
+button.quiet { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+
+/* drop zone */
+.drop {
+  margin-top: 34px; max-width: 520px; padding: 24px;
+  border: 2px dashed var(--ink); border-radius: 14px;
+  background: color-mix(in srgb, var(--sheet) 55%, transparent);
+  display: grid; gap: 14px; justify-items: start;
+}
+.drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--sheet)); }
+.drop strong { font-family: var(--display); font-size: 22px; line-height: 1.15; }
+.drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.drop input[type="file"]:focus-visible + .button { outline: 3px solid var(--accent); outline-offset: 3px; }
+.drop .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; position: relative; }
+.fine { font-size: 14px; color: var(--muted); }
+.msg { font-size: 15px; font-weight: 700; min-height: 1.5em; }
+.msg.ok { color: var(--good); }
+.msg.err { color: var(--bad); }
 
 /* the report sheet */
 .sheet {
@@ -143,27 +150,28 @@ button:active { transform: translateY(1px); }
   box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .22), 0 6px 8px -3px rgba(19, 26, 46, .5);
 }
 .sheet-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.sample-tag { border: 1px dashed var(--muted); border-radius: 4px; padding: 2px 7px; white-space: nowrap; }
+.sample-tag { border: 1px dashed var(--muted); border-radius: 4px; padding: 2px 7px; }
 .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 22px; }
-.niche { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.05; letter-spacing: -.02em; margin-top: 6px; }
+.niche { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; margin-top: 6px; overflow-wrap: anywhere; }
 .niche-note { font-size: 15px; margin-top: 8px; }
 
 .bars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.bars li { display: grid; grid-template-columns: 136px minmax(0, 1fr) 34px; gap: 10px; align-items: center; }
+.bars li { display: grid; grid-template-columns: 136px minmax(0, 1fr) 40px; gap: 10px; align-items: center; }
+.bars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bars .track { height: 10px; background: color-mix(in srgb, var(--line) 45%, transparent); border-radius: 2px; }
-.bars .fill { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-.bars .weak .fill { background: var(--bad); }
+.bars .fill { display: block; height: 100%; background: var(--accent); border-radius: 2px; min-width: 2px; }
+.bars .rest .fill { background: var(--muted); }
 .bars .pct { text-align: right; }
 
 .findings { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 1.4; }
-.findings li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: start; }
+.findings li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: start; overflow-wrap: anywhere; }
 .chip { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; text-align: center; border-radius: 4px; padding: 3px 0; margin-top: 1px; border: 1px solid currentColor; }
 .chip.fix { color: var(--bad); }
 .chip.keep { color: var(--good); }
 .chip.watch { color: var(--warn); }
 
 .todo { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; font-size: 15px; line-height: 1.4; }
-.todo li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 12px; align-items: start; }
+.todo li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 12px; align-items: start; overflow-wrap: anywhere; }
 .todo li::before { content: ""; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: 4px; }
 .sheet-foot { margin-top: 22px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
 
@@ -188,8 +196,21 @@ h2 { font-weight: 700; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.05; l
 .faq dt { font-weight: 700; }
 .faq dd { margin: 6px 0 0; color: var(--muted); max-width: 34em; }
 
-.closing { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+/* waitlist */
+.more p.intro { color: var(--muted); max-width: 36em; margin-top: 16px; }
+form { margin-top: 26px; max-width: 520px; }
+form label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.field { display: flex; gap: 10px; flex-wrap: wrap; }
+input[type="email"] {
+  flex: 1 1 220px; min-width: 0;
+  font: inherit; color: var(--ink); background: var(--sheet);
+  border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 16px;
+}
+input[type="email"]::placeholder { color: var(--muted); }
+form .fine, form .msg { margin-top: 12px; }
+
 footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font-size: 14px; color: var(--muted); }
+a { color: var(--accent); }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-bottom: 64px; }
@@ -202,8 +223,8 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font-size: 14p
 @media (max-width: 420px) {
   .wrap { padding: 0 16px; }
   .sheet { padding: 28px 18px 22px; }
-  .bars li { grid-template-columns: 104px minmax(0, 1fr) 32px; }
-  button { width: 100%; }
+  .bars li { grid-template-columns: 104px minmax(0, 1fr) 38px; }
+  form button { width: 100%; }
 }
 </style>
 </head>
@@ -211,80 +232,55 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font-size: 14p
 <div class="wrap">
 
   <header class="bar">
-    <div class="wordmark">Board<span>scope</span></div>
-    <div class="status">Not open yet</div>
+    <div class="wordmark">
+      <svg class="logo" viewBox="-25 -25 670 1140" aria-hidden="true">
+        <path d="M265 0H0V1000H265M0 470H265M265 0A235 235 0 0 1 265 470"/>
+        <circle cx="265" cy="735" r="265"/>
+        <circle cx="265" cy="735" r="187"/>
+        <path d="M421 954L556 1088L618 1026L484 891Z"/>
+      </svg>
+      <span>Board<b>Scope</b></span>
+    </div>
+    <div class="status">Free check-up</div>
   </header>
 
   <main>
     <section class="hero">
       <div class="pitch">
-        <p class="eyebrow">A one-time Pinterest check-up</p>
+        <p class="eyebrow">A Pinterest check-up, in your browser</p>
         <h1>Find out what your Pinterest account is <mark>actually</mark> good at.</h1>
-        <p class="lede">Connect your account and get one clear report: your real niche, the three things holding you back, and what to pin this month.</p>
-        <p class="lede">You pay once. There is no subscription and no dashboard to learn.</p>
+        <p class="lede">Drop in the statistics file Pinterest lets you export. You get one clear report: your strongest theme, what holds you back, and what to do this month.</p>
+        <p class="lede">Free while we test it. Your file is read in your browser and is never uploaded.</p>
 
-        <form id="signup" novalidate>
-          <label for="email">Your email</label>
-          <div class="field">
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-            <button type="submit">Tell me when it opens</button>
+        <div class="drop" id="drop">
+          <strong>Drop your Pinterest export here</strong>
+          <div class="row">
+            <input id="file" type="file" accept=".csv,text/csv">
+            <label class="button" for="file">Choose a file</label>
+            <button type="button" class="quiet" id="show-sample" hidden>Show the sample again</button>
           </div>
-          <p class="fine">Planned launch price: $12, paid once. You get one email when it opens and nothing else.</p>
-          <p id="form-msg" role="status" aria-live="polite"></p>
-        </form>
+          <p class="fine">To get the file: open Pinterest on a computer, go to Analytics, then Overview, and click Export.</p>
+          <p class="msg" id="drop-msg" role="status" aria-live="polite"></p>
+        </div>
       </div>
 
-      <figure class="sheet" aria-label="Sample check-up report with invented numbers">
-        <div class="sheet-head">
-          <span>Check-up report</span>
-          <span class="sample-tag">Sample, invented account</span>
-        </div>
-
-        <p class="label">Your real niche</p>
-        <p class="niche"><mark>Small-space home decor</mark></p>
-        <p class="niche-note">62% of your impressions come from 2 of your 9 boards.</p>
-
-        <p class="label">Impressions by board, last 90 days</p>
-        <ul class="bars">
-          <li><span>Small-space decor</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="pct">41%</span></li>
-          <li><span>Rental-safe DIY</span><span class="track"><span class="fill" style="width:51.2%"></span></span><span class="pct">21%</span></li>
-          <li><span>Cozy bedrooms</span><span class="track"><span class="fill" style="width:34.1%"></span></span><span class="pct">14%</span></li>
-          <li class="weak"><span>Weeknight recipes</span><span class="track"><span class="fill" style="width:7.3%"></span></span><span class="pct">3%</span></li>
-          <li><span>5 other boards</span><span class="track"><span class="fill" style="width:51.2%"></span></span><span class="pct">21%</span></li>
-        </ul>
-
-        <p class="label">What we found</p>
-        <ul class="findings">
-          <li><span class="chip fix">Fix</span><span>Recipes are 30% of your pins and 3% of your impressions. They pull you away from your niche.</span></li>
-          <li><span class="chip keep">Keep</span><span>Pins with text on the image get 2.4 times more outbound clicks than those without.</span></li>
-          <li><span class="chip watch">Watch</span><span>Your best board has had no new pin for 41 days.</span></li>
-        </ul>
-
-        <p class="label">This month</p>
-        <ul class="todo">
-          <li>Pin 3 times a week to Small-space decor.</li>
-          <li>Add a short title on every new image.</li>
-          <li>Stop pinning recipes for 30 days and compare.</li>
-        </ul>
-
-        <p class="sheet-foot">Every number on this sheet is made up to show the layout. Your report uses your own statistics.</p>
-      </figure>
+      <figure class="sheet" id="sheet" aria-label="Check-up report"></figure>
     </section>
 
     <section class="block">
-      <h2>Three steps, about thirty seconds.</h2>
+      <h2>Three steps, about a minute.</h2>
       <ol class="steps">
         <li>
-          <h3>Connect your account</h3>
-          <p>Sign in through Pinterest, or drop in the statistics file Pinterest lets you export. You never give us your password.</p>
+          <h3>Export your statistics</h3>
+          <p>In Pinterest on a computer: Analytics, Overview, Export. You get one small file. A business account is needed, and it is free.</p>
         </li>
         <li>
-          <h3>Read one page</h3>
-          <p>The report names your niche from what your audience responds to, and shows which boards and pin styles carry your account.</p>
+          <h3>Drop the file above</h3>
+          <p>The report appears at once. It names your strongest theme and shows which boards carry your account.</p>
         </li>
         <li>
           <h3>Do three things</h3>
-          <p>You leave with a short list for the month, written in plain words. Come back for a new check-up whenever you want one.</p>
+          <p>You leave with a short list for the month, written in plain words. Come back in 30 days and compare.</p>
         </li>
       </ol>
     </section>
@@ -301,9 +297,9 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font-size: 14p
           </ul>
         </div>
         <div>
-          <h3>Boardscope</h3>
+          <h3>BoardScope</h3>
           <ul>
-            <li>One payment per check-up</li>
+            <li>No account and no password to give</li>
             <li>Made for a quick look a few times a year</li>
             <li>Tells you what the numbers mean and what to do</li>
           </ul>
@@ -315,62 +311,437 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font-size: 14p
       <h2>Questions people ask first.</h2>
       <dl class="faq">
         <div>
-          <dt>Can I use it today?</dt>
-          <dd>No. It is still being built. This page is here to see how many people want it. If you leave your email, you hear about it once, when it opens.</dd>
+          <dt>Where does my file go?</dt>
+          <dd>Nowhere. The report is worked out inside your browser. The file is not sent to us or to anyone else.</dd>
         </div>
         <div>
-          <dt>What will it cost?</dt>
-          <dd>The planned launch price is $12 for one check-up. There is no monthly fee.</dd>
+          <dt>What does the report look at?</dt>
+          <dd>What Pinterest puts in its export: your daily numbers, your top boards and your top 50 pins. The export has no pin titles, so the advice is by board.</dd>
         </div>
         <div>
-          <dt>What happens to my email?</dt>
-          <dd>It is used for one message, on the day the check-up opens. It is stored with Formspree, the form service this page uses. It is not sold, and you are not added to a newsletter.</dd>
+          <dt>Is it really free?</dt>
+          <dd>Yes, while we test it. A fuller version is planned for later, at $12 paid once, with no monthly fee.</dd>
         </div>
         <div>
           <dt>Is this made by Pinterest?</dt>
-          <dd>No. Boardscope is an independent project and is not affiliated with Pinterest.</dd>
+          <dd>No. BoardScope is an independent project and is not affiliated with Pinterest.</dd>
         </div>
       </dl>
     </section>
 
-    <section class="block closing">
-      <h2>Want to know when you can run yours?</h2>
-      <button type="button" id="back-to-form">Leave my email</button>
+    <section class="block more">
+      <h2>Want the fuller version when it opens?</h2>
+      <p class="intro">It is planned to connect to your account in one click and to give advice pin by pin. Leave your email and you get one message on the day it opens.</p>
+      <form id="signup" novalidate>
+        <label for="email">Your email</label>
+        <div class="field">
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button type="submit">Tell me when it opens</button>
+        </div>
+        <p class="fine">Your email is stored with Formspree, the form service this page uses. It is not sold, and you are not added to a newsletter. You can <a href="privacy.html#remove">have it removed</a> at any time.</p>
+        <p class="msg" id="form-msg" role="status" aria-live="polite"></p>
+      </form>
     </section>
   </main>
 
   <footer>
-    Boardscope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest.
+    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest. <a href="privacy.html">Privacy and email removal</a>
   </footer>
 </div>
 
 <script>
+// ---- logic start (no page access in this part, so it can be tested on its own) ----
+
+function parseCSV(text, delim) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+      } else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === delim) { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function num(s) {
+  const n = Number(String(s == null ? "" : s).replace(/[^\d.-]/g, ""));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function boardName(url) {
+  const parts = url.replace(/[?#].*$/, "").split("/").filter(Boolean);
+  let slug = parts[parts.length - 1] || "";
+  try { slug = decodeURIComponent(slug); } catch (e) {}
+  const words = slug.replace(/[-_]+/g, " ").trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : "Unnamed board";
+}
+
+// Reads a Pinterest Analytics "Export" file. Rows are recognised by their shape
+// (a date, a board link, a pin link), not by their header names, so a file exported
+// from a non-English Pinterest still reads.
+function readExport(text) {
+  text = String(text).replace(/^\uFEFF/, "");
+  const semi = (text.match(/^\d{4}-\d{2}-\d{2};/gm) || []).length;
+  const comma = (text.match(/^\d{4}-\d{2}-\d{2},/gm) || []).length;
+  const rows = parseCSV(text, semi > comma ? ";" : ",");
+  const data = { range: "", metric: "Impressions", daily: [], boards: [], pins: [] };
+  let previous = "";
+  for (const r of rows) {
+    const a = (r[0] || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(a) && r.length >= 2) {
+      if (!data.daily.length && previous && !/^\d/.test(previous.first) && previous.second) data.metric = previous.second;
+      data.daily.push({ date: a, v: num(r[1]) });
+    } else if (/^\d{4}-\d{2}-\d{2}\s*-\s*\d{4}-\d{2}-\d{2}$/.test(a)) {
+      if (!data.range) data.range = a;
+    } else if (/^https?:\/\/[^/]*pinterest\.[^/]+\/pin\//i.test(a)) {
+      data.pins.push({ url: a, source: (r[2] || "").trim(), v: num(r[r.length - 1]) });
+    } else if (/^https?:\/\/[^/]*pinterest\.[^/]+\/[^/]+\/[^/]+/i.test(a) && r.length >= 6) {
+      data.boards.push({ url: a, name: boardName(a), imp: num(r[1]), eng: num(r[2]), clicks: num(r[3]), out: num(r[4]), saves: num(r[5]) });
+    }
+    if (a) previous = { first: a, second: (r[1] || "").trim() };
+  }
+  if (!data.daily.length && !data.boards.length && !data.pins.length) {
+    throw new Error("not-an-export");
+  }
+  if (!data.range && data.daily.length) {
+    data.range = data.daily[0].date + " - " + data.daily[data.daily.length - 1].date;
+  }
+  return data;
+}
+
+const STOP = new Set(("ideas idea tips tip inspiration inspo and the for with your my our best board boards pins pin how " +
+  "to of in a an on by from new top easy simple more les des pour avec mes idees et de la le du en").split(" "));
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function pct(x) { return x >= 9.95 || x === 0 ? String(Math.round(x)) : x.toFixed(1); }
+function per1000(part, whole) { return whole ? (part / whole * 1000) : 0; }
+function fmt1(x) { return x >= 10 ? String(Math.round(x)) : x.toFixed(1); }
+
+function analyze(data) {
+  const boards = data.boards.slice().sort((a, b) => b.imp - a.imp);
+  const N = boards.length;
+  const total = boards.reduce((s, b) => s + b.imp, 0);
+  const metric = data.metric || "Impressions";
+  const report = { range: data.range, theme: "", note: "", bars: [], findings: [], todo: [], thin: false };
+  const fix = [], keep = [], watch = [];
+  const todo = [];
+
+  if (N && total > 0) {
+    const share = b => b.imp / total * 100;
+    const top = boards[0];
+
+    // strongest theme: a word shared by several boards, or else the top board
+    const weight = new Map(), count = new Map();
+    for (const b of boards) {
+      const words = new Set(b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP.has(w)));
+      for (const w of words) {
+        weight.set(w, (weight.get(w) || 0) + b.imp);
+        count.set(w, (count.get(w) || 0) + 1);
+      }
+    }
+    let word = "", wordImp = 0;
+    for (const [w, imp] of weight) {
+      if (count.get(w) >= 2 && imp > wordImp) { word = w; wordImp = imp; }
+    }
+    const wordShare = wordImp / total * 100;
+    if (word && wordShare >= 30 && wordShare > share(top)) {
+      report.theme = word[0].toUpperCase() + word.slice(1);
+      report.note = "Boards about \u201C" + word + "\u201D bring " + pct(wordShare) + "% of your impressions (" + count.get(word) + " of your " + N + " boards).";
+    } else {
+      report.theme = top.name;
+      report.note = N === 1 ? "It is the only board in your export." : "This one board brings " + pct(share(top)) + "% of your impressions.";
+    }
+
+    // bars: top 4 boards, then the rest together
+    const shown = boards.slice(0, 4);
+    const rest = boards.slice(4);
+    const restShare = rest.reduce((s, b) => s + share(b), 0);
+    const scale = Math.max(share(top), restShare) || 1;
+    for (const b of shown) report.bars.push({ name: b.name, share: share(b), width: share(b) / scale * 100 });
+    if (rest.length) report.bars.push({ name: rest.length + " other board" + (rest.length > 1 ? "s" : ""), share: restShare, width: restShare / scale * 100, rest: true });
+
+    // concentration
+    if (N >= 3) {
+      const top2 = share(boards[0]) + share(boards[1]);
+      if (top2 >= 50) {
+        keep.push({ score: top2, text: pct(top2) + "% of your impressions come from 2 of your " + N + " boards: \u201C" + boards[0].name + "\u201D and \u201C" + boards[1].name + "\u201D. This is where your audience is." });
+      } else if (top2 < 35 && N >= 5) {
+        watch.push({ score: 60 - top2, text: "No board stands out: your top 2 bring only " + pct(top2) + "% of your impressions. Pick one theme and pin to it for a month." });
+      }
+    }
+
+    // boards that bring almost nothing
+    const weak = boards.filter(b => share(b) < 3);
+    if (weak.length >= 2 && N >= 4) {
+      fix.push({ score: weak.length / N * 100, text: weak.length + " of your " + N + " boards bring under 3% of your impressions each. They pull the account away from its theme." });
+      todo.push({ rank: 2, text: "Stop pinning to your " + weak.length + " weakest boards for 30 days and compare." });
+    }
+
+    // a big board that people see but do not react to
+    const totalEng = boards.reduce((s, b) => s + b.eng, 0);
+    const accountEng = totalEng / total * 100;
+    if (accountEng > 0) {
+      const big = boards.filter(b => share(b) >= 10 && b !== top);
+      let worst = null;
+      for (const b of big) { if (!worst || b.eng / b.imp < worst.eng / worst.imp) worst = b; }
+      if (worst) {
+        const rate = worst.eng / worst.imp * 100;
+        if (rate < accountEng * 0.6) {
+          fix.push({ score: (1 - rate / accountEng) * 100, text: "\u201C" + worst.name + "\u201D is seen a lot but gets little reaction: " + pct(rate) + "% engagement, against " + pct(accountEng) + "% for the whole account. Rework its titles and images." });
+          todo.push({ rank: 3, text: "Remake the 3 most seen pins of \u201C" + worst.name + "\u201D with a clearer title." });
+        }
+      }
+    }
+
+    // the board that sends the most visitors out to the site
+    const totalOut = boards.reduce((s, b) => s + b.out, 0);
+    const accountOut = per1000(totalOut, total);
+    if (accountOut > 0) {
+      let best = null;
+      for (const b of boards) {
+        if (share(b) >= 5 && b.out >= 5 && (!best || b.out / b.imp > best.out / best.imp)) best = b;
+      }
+      if (best && per1000(best.out, best.imp) >= accountOut * 1.3) {
+        keep.push({ score: (per1000(best.out, best.imp) / accountOut - 1) * 50, text: "\u201C" + best.name + "\u201D sends the most visitors to your site: " + fmt1(per1000(best.out, best.imp)) + " outbound clicks per 1,000 impressions, against " + fmt1(accountOut) + " for the whole account." });
+        todo.push({ rank: 4, text: "Reuse the title and image style of \u201C" + best.name + "\u201D on your next 5 pins." });
+      }
+    }
+
+    todo.push({ rank: 1, text: "Pin first to \u201C" + top.name + "\u201D, at least 3 times a week." });
+  } else {
+    report.thin = true;
+    report.theme = "Not enough data yet";
+    report.note = "This export has no board table. Pinterest fills it once your pins have been seen for a while.";
+  }
+
+  // trend over the period
+  const daily = data.daily;
+  if (daily.length >= 14) {
+    const half = Math.floor(daily.length / 2);
+    const mean = list => list.reduce((s, d) => s + d.v, 0) / list.length;
+    const first = mean(daily.slice(0, half)), second = mean(daily.slice(daily.length - half));
+    if (first > 0) {
+      const change = (second / first - 1) * 100;
+      if (change >= 15) keep.push({ score: change, text: metric + " grew " + pct(change) + "% between the first and the second half of the period." });
+      if (change <= -15) watch.push({ score: -change, text: metric + " fell " + pct(-change) + "% between the first and the second half of the period." });
+    }
+  }
+
+  // best day of the week
+  if (daily.length >= 28) {
+    const sum = Array(7).fill(0), n = Array(7).fill(0);
+    for (const d of daily) {
+      const day = new Date(d.date + "T00:00:00Z").getUTCDay();
+      if (!Number.isNaN(day)) { sum[day] += d.v; n[day]++; }
+    }
+    const overall = daily.reduce((s, d) => s + d.v, 0) / daily.length;
+    let bestDay = -1, bestAvg = 0;
+    for (let i = 0; i < 7; i++) { if (n[i] && sum[i] / n[i] > bestAvg) { bestAvg = sum[i] / n[i]; bestDay = i; } }
+    if (bestDay >= 0 && overall > 0 && bestAvg >= overall * 1.12) {
+      keep.push({ score: (bestAvg / overall - 1) * 100, text: DAYS[bestDay] + " is your best day: " + pct((bestAvg / overall - 1) * 100) + "% above your average day." });
+      todo.push({ rank: 6, text: "Publish your best pin of the week on " + DAYS[bestDay] + "." });
+    }
+  }
+
+  // top pins
+  const pins = data.pins.slice().sort((a, b) => b.v - a.v);
+  const pinTotal = pins.reduce((s, p) => s + p.v, 0);
+  if (pins.length >= 5 && pinTotal > 0) {
+    const topShare = pins[0].v / pinTotal * 100;
+    if (topShare >= 30) {
+      watch.push({ score: topShare, text: "One pin brings " + pct(topShare) + "% of the " + metric.toLowerCase() + " of your top " + pins.length + " pins. If it fades, the account fades with it." });
+      todo.push({ rank: 5, text: "Make 3 new versions of your top pin." });
+    }
+    const known = pins.filter(p => /^(not )?from you\.?$/i.test(p.source));
+    const others = known.filter(p => /^not /i.test(p.source)).reduce((s, p) => s + p.v, 0);
+    const knownTotal = known.reduce((s, p) => s + p.v, 0);
+    if (knownTotal > 0 && others / knownTotal >= 0.5) {
+      watch.push({ score: others / knownTotal * 60, text: pct(others / knownTotal * 100) + "% of your top-pin " + metric.toLowerCase() + " come from pins made by other people. They grow your reach, not your own site." });
+    }
+  }
+
+  // one finding of each kind first, then the strongest of what is left
+  const byScore = (a, b) => b.score - a.score;
+  fix.sort(byScore); keep.sort(byScore); watch.sort(byScore);
+  const picked = [];
+  if (fix[0]) picked.push({ kind: "fix", text: fix.shift().text });
+  if (keep[0]) picked.push({ kind: "keep", text: keep.shift().text });
+  if (watch[0]) picked.push({ kind: "watch", text: watch.shift().text });
+  const left = [].concat(fix.map(f => ({ kind: "fix", ...f })), keep.map(f => ({ kind: "keep", ...f })), watch.map(f => ({ kind: "watch", ...f }))).sort(byScore);
+  while (picked.length < 3 && left.length) { const f = left.shift(); picked.push({ kind: f.kind, text: f.text }); }
+  if (!picked.length) picked.push({ kind: "watch", text: "This export is too small for a finding yet. Keep pinning for a few weeks, then export again." });
+  report.findings = picked;
+
+  todo.sort((a, b) => a.rank - b.rank);
+  report.todo = todo.slice(0, 3).map(t => t.text);
+  if (report.todo.length < 3) report.todo.push("Export again in 30 days and compare the two reports.");
+  return report;
+}
+
+// An invented export, in the same layout as a real one. It feeds the sample report.
+function sampleExport() {
+  const lines = ["Analytics overview", "2026-09-01 - 2026-11-29", "Content types,All", "", "Date,Impressions"];
+  const start = Date.UTC(2026, 8, 1);
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(start + i * 86400000);
+    const lift = [1.22, 0.95, 0.93, 0.96, 0.98, 0.94, 1.02][d.getUTCDay()];
+    lines.push(d.toISOString().slice(0, 10) + "," + Math.round((1040 + (i * 37) % 130) * lift));
+  }
+  lines.push("", "Top Boards 2026-09-01 - 2026-11-29", "Pinterest Link,Impressions,Engagement,Pin clicks,Outbound clicks,Saves",
+    "https://www.pinterest.com/sample/small-space-decor/,41000,2870,2300,310,420",
+    "https://www.pinterest.com/sample/rental-decor-diy/,21000,1260,1010,290,170",
+    "https://www.pinterest.com/sample/cozy-bedroom-decor/,14000,420,330,40,60",
+    "https://www.pinterest.com/sample/plant-corner/,6500,330,260,45,50",
+    "https://www.pinterest.com/sample/thrift-finds/,5200,290,230,30,44",
+    "https://www.pinterest.com/sample/balcony-ideas/,4300,215,170,28,31",
+    "https://www.pinterest.com/sample/desk-setups/,3800,150,120,20,22",
+    "https://www.pinterest.com/sample/weeknight-recipes/,2600,78,60,5,12",
+    "https://www.pinterest.com/sample/holiday-tables/,1600,40,31,4,6",
+    "", "Top Pins 2026-09-01 - 2026-11-29", "Pinterest Link,Content Type,Source,Canonical,Impressions");
+  [12400, 4100, 3900, 3300, 2700, 2400, 2200, 1900, 1700, 1500, 1300, 1200].forEach((v, i) => {
+    lines.push("https://www.pinterest.com/pin/" + (i + 1) + "/,Organic,From you,No," + v);
+  });
+  return lines.join("\n");
+}
+
+// ---- logic end ----
+
 // Paste the address of your form service here (Formspree, for example) to start collecting emails.
 // While it is empty, the page collects nothing and says so.
 const FORM_ENDPOINT = "https://formspree.io/f/xwlbabkl";
 
+const sheet = document.getElementById("sheet");
+const drop = document.getElementById("drop");
+const fileInput = document.getElementById("file");
+const dropMsg = document.getElementById("drop-msg");
+const sampleButton = document.getElementById("show-sample");
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function render(report, isSample) {
+  sheet.textContent = "";
+  const head = el("div", "sheet-head");
+  head.append(el("span", "", "Check-up report"));
+  head.append(el("span", "sample-tag", isSample ? "Sample, invented account" : "Your file"));
+  sheet.append(head);
+
+  sheet.append(el("p", "label", report.range ? "Your strongest theme, " + report.range.replace(/\s*-\s*(?=\d{4})/, " to ") : "Your strongest theme"));
+  const theme = el("p", "niche");
+  theme.append(el("mark", "", report.theme));
+  sheet.append(theme);
+  sheet.append(el("p", "niche-note", report.note));
+
+  if (report.bars.length) {
+    sheet.append(el("p", "label", "Impressions by board"));
+    const bars = el("ul", "bars");
+    for (const b of report.bars) {
+      const li = el("li", b.rest ? "rest" : "");
+      const name = el("span", "name", b.name);
+      name.title = b.name;
+      const track = el("span", "track");
+      const fill = el("span", "fill");
+      fill.style.width = Math.max(0, Math.min(100, b.width)).toFixed(1) + "%";
+      track.append(fill);
+      li.append(name, track, el("span", "pct", pct(b.share) + "%"));
+      bars.append(li);
+    }
+    sheet.append(bars);
+  }
+
+  if (report.findings.length) {
+    sheet.append(el("p", "label", "What we found"));
+    const list = el("ul", "findings");
+    for (const f of report.findings) {
+      const li = el("li");
+      li.append(el("span", "chip " + f.kind, f.kind), el("span", "", f.text));
+      list.append(li);
+    }
+    sheet.append(list);
+  }
+
+  sheet.append(el("p", "label", "This month"));
+  const todo = el("ul", "todo");
+  for (const t of report.todo) todo.append(el("li", "", t));
+  sheet.append(todo);
+
+  sheet.append(el("p", "sheet-foot", isSample
+    ? "Every number on this sheet is invented to show the layout. Drop in your own file to see yours."
+    : "Worked out from your top boards and top pins, inside your browser. Pinterest's export has no pin titles, so the advice is by board."));
+}
+
+function showSample() {
+  render(analyze(readExport(sampleExport())), true);
+  sampleButton.hidden = true;
+}
+
+function say(node, text, kind) {
+  node.textContent = text;
+  node.className = "msg" + (kind ? " " + kind : "");
+}
+
+async function readFile(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const report = analyze(readExport(text));
+    render(report, false);
+    sampleButton.hidden = false;
+    say(dropMsg, report.thin
+      ? "File read, but it has no board table yet. The report is short."
+      : "Your report is ready.", "ok");
+    if (window.matchMedia("(max-width: 900px)").matches) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    say(dropMsg, "This does not look like a Pinterest Analytics export. In Pinterest, go to Analytics, Overview, then Export, and drop that file here.", "err");
+  }
+}
+
+fileInput.addEventListener("change", () => { readFile(fileInput.files[0]); fileInput.value = ""; });
+sampleButton.addEventListener("click", () => { showSample(); say(dropMsg, ""); });
+for (const type of ["dragenter", "dragover"]) {
+  drop.addEventListener(type, event => { event.preventDefault(); drop.classList.add("over"); });
+}
+for (const type of ["dragleave", "drop"]) {
+  drop.addEventListener(type, event => { event.preventDefault(); drop.classList.remove("over"); });
+}
+drop.addEventListener("drop", event => readFile(event.dataTransfer.files[0]));
+// a file dropped beside the zone must not replace the page
+window.addEventListener("dragover", event => event.preventDefault());
+window.addEventListener("drop", event => event.preventDefault());
+
+showSample();
+
+// waitlist form
 const form = document.getElementById("signup");
 const email = document.getElementById("email");
-const msg = document.getElementById("form-msg");
-
-function say(text, kind) {
-  msg.textContent = text;
-  msg.className = kind || "";
-}
+const formMsg = document.getElementById("form-msg");
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const value = email.value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    say("That email address looks incomplete. Check it and try again.", "err");
+    say(formMsg, "That email address looks incomplete. Check it and try again.", "err");
     email.focus();
     return;
   }
   if (!FORM_ENDPOINT) {
-    say("Sign-ups are not switched on yet, so your email was not saved.", "err");
+    say(formMsg, "Sign-ups are not switched on yet, so your email was not saved.", "err");
     return;
   }
-  say("Sending...");
+  say(formMsg, "Sending...");
   try {
     const response = await fetch(FORM_ENDPOINT, {
       method: "POST",
@@ -379,15 +750,10 @@ form.addEventListener("submit", async (event) => {
     });
     if (!response.ok) throw new Error("bad status");
     form.reset();
-    say("You are on the list. You will get one email when it opens.", "ok");
+    say(formMsg, "You are on the list. You will get one email when it opens.", "ok");
   } catch (error) {
-    say("That did not go through. Check your connection and try again.", "err");
+    say(formMsg, "That did not go through. Check your connection and try again.", "err");
   }
-});
-
-document.getElementById("back-to-form").addEventListener("click", () => {
-  form.scrollIntoView({ behavior: "smooth", block: "center" });
-  email.focus({ preventScroll: true });
 });
 </script>
 </body>

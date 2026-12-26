@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoardScope privacy</title>
+<meta name="description" content="What BoardScope does with your Pinterest file and your email address, in plain words.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='220' fill='%232B45F5'/%3E%3Cg transform='translate(512 512) scale(.64) translate(-382 -572)'%3E%3Cpath fill='white' fill-rule='evenodd' d='M0 0H240A240 240 0 0 1 240 480H0ZM0 380H310A310 310 0 0 1 310 1000H0Z'/%3E%3Crect width='160' height='1000' fill='white'/%3E%3Ccircle cx='310' cy='690' r='150' fill='%232B45F5'/%3E%3Cpath d='M549 929L726 1106' stroke='white' stroke-width='112'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #E8ECF3; --sheet: #FFFFFF; --ink: #131A2E; --muted: #56607A; --line: #C9D0DF;
+  --accent: #2B45F5; --accent-ink: #FFFFFF; --good: #12805A; --bad: #C2334A;
+  --display: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
+  --body: "Schibsted Grotesk", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "Spline Sans Mono", "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1322; --sheet: #182037; --ink: #E9EDF8; --muted: #9AA5C2; --line: #2E395A;
+    --accent: #8898FF; --accent-ink: #0E1322; --good: #4FD1A1; --bad: #FF8296;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1322; --sheet: #182037; --ink: #E9EDF8; --muted: #9AA5C2; --line: #2E395A;
+  --accent: #8898FF; --accent-ink: #0E1322; --good: #4FD1A1; --bad: #FF8296;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.bar { padding: 22px 0; }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
+.wordmark b { color: var(--accent); font-weight: inherit; }
+.logo { height: 46px; width: auto; flex: none; fill: none; stroke: var(--ink); stroke-width: 38; stroke-linejoin: round; }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-weight: 800; font-size: clamp(36px, 6vw, 56px); line-height: 1; letter-spacing: -.03em; margin-top: 28px; }
+.date { font-family: var(--mono); font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 16px; }
+.short { margin-top: 30px; padding: 22px 24px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
+.short ul { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 6px; }
+h2 { font-weight: 700; font-size: 24px; letter-spacing: -.02em; margin-top: 44px; }
+p { margin: 12px 0 0; max-width: 40em; }
+form { margin-top: 20px; max-width: 520px; display: grid; gap: 12px; }
+label { font-size: 14px; font-weight: 700; display: grid; gap: 8px; }
+input, textarea { font: inherit; font-weight: 400; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 10px; padding: 13px 16px; width: 100%; }
+textarea { min-height: 90px; resize: vertical; }
+button { font: inherit; font-weight: 700; cursor: pointer; justify-self: start; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 10px; padding: 14px 22px; }
+.msg { font-size: 15px; font-weight: 700; min-height: 1.5em; margin: 0; }
+.msg.ok { color: var(--good); }
+.msg.err { color: var(--bad); }
+footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 40px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="wordmark" href="./" aria-label="BoardScope, back to the check-up">
+      <svg class="logo" viewBox="-25 -25 670 1140" aria-hidden="true">
+        <path d="M265 0H0V1000H265M0 470H265M265 0A235 235 0 0 1 265 470"/>
+        <circle cx="265" cy="735" r="265"/>
+        <circle cx="265" cy="735" r="187"/>
+        <path d="M421 954L556 1088L618 1026L484 891Z"/>
+      </svg>
+      <span>Board<b>Scope</b></span>
+    </a>
+  </header>
+
+  <main>
+    <h1>Privacy</h1>
+    <p class="date">Last updated 26 December 2026</p>
+
+    <div class="short">
+      <strong>The short version</strong>
+      <ul>
+        <li>Your Pinterest file is read inside your browser. It is never sent to us.</li>
+        <li>We keep one thing about you, and only if you give it: your email address, for one message.</li>
+        <li>There are no cookies, no ads and no visitor tracking on this site.</li>
+      </ul>
+    </div>
+
+    <h2>Who runs BoardScope</h2>
+    <p>BoardScope is an independent project run by one person based in France. It is not affiliated with, sponsored by or endorsed by Pinterest. To reach us about your data, use the form at the bottom of this page.</p>
+
+    <h2>The statistics file you drop in</h2>
+    <p>When you drop your Pinterest Analytics export on the page, your browser reads it and works out the report on your own device. The file and the report are not uploaded, not stored and not seen by us. Closing or reloading the page erases them.</p>
+
+    <h2>Your email address</h2>
+    <p>If you ask to be told when the fuller version opens, we keep your email address. It is used for that one message and for nothing else. It is not sold, not shared and not added to a newsletter.</p>
+    <p>The address is stored by Formspree, the form service this site uses, which is based in the United States. We keep it until the message has been sent, or until you ask us to remove it, whichever comes first.</p>
+    <p>The legal basis is your consent, which you can withdraw at any time with the form below.</p>
+
+    <h2>Other services this site relies on</h2>
+    <p>The site is hosted on GitHub Pages, and its typefaces are loaded from Google Fonts. Like any web host, both receive your IP address when your browser asks for the page. We have no access to those records and we do not use them.</p>
+
+    <h2>Connecting a Pinterest account</h2>
+    <p>This is not open yet. When it opens, you will sign in on Pinterest's own page, and BoardScope will never see your password. It will ask for read-only access to your account name, your boards, your pins and their statistics, and it will use them once, to build your report.</p>
+    <p>BoardScope will not post, edit or delete anything on your account. It will not keep your Pinterest data or the access key after the report is built, and it will not sell or share them. You will be able to remove the access at any time in your Pinterest settings, in the list of apps you have approved.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask to see, correct or delete what we hold about you, which is at most your email address. If you live in the European Union you can also complain to your data protection authority. In France that is the CNIL.</p>
+
+    <h2 id="remove">Remove my email, or ask a question</h2>
+    <form id="request" novalidate>
+      <label for="email">Your email
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      </label>
+      <label for="note">Your request
+        <textarea id="note" name="message">Please remove my email address from your list.</textarea>
+      </label>
+      <button type="submit">Send the request</button>
+      <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <footer>
+    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest. <a href="./">Back to the check-up</a>
+  </footer>
+</div>
+
+<script>
+const FORM_ENDPOINT = "https://formspree.io/f/xwlbabkl";
+const form = document.getElementById("request");
+const email = document.getElementById("email");
+const note = document.getElementById("note");
+const msg = document.getElementById("request-msg");
+
+function say(text, kind) {
+  msg.textContent = text;
+  msg.className = "msg" + (kind ? " " + kind : "");
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const value = email.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    say("That email address looks incomplete. Check it and try again.", "err");
+    email.focus();
+    return;
+  }
+  say("Sending...");
+  try {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ email: value, type: "privacy request", message: note.value.trim() })
+    });
+    if (!response.ok) throw new Error("bad status");
+    form.reset();
+    say("Request sent. It will be handled within 30 days.", "ok");
+  } catch (error) {
+    say("That did not go through. Check your connection and try again.", "err");
+  }
+});
+</script>
+</body>
+</html>
