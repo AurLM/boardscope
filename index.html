@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BoardScope Pinterest check-up</title>
-<meta name="description" content="A free Pinterest account check-up: drop in your Pinterest Analytics export and see your strongest theme, what holds you back, and what to do this month. Your file never leaves your browser.">
-<meta property="og:title" content="BoardScope: a Pinterest check-up in your browser">
-<meta property="og:description" content="Drop in your Pinterest Analytics export. See your strongest theme, what holds you back, and what to do this month. Free, and your file is never uploaded.">
+<meta name="description" content="Get ahead of the game: drop in your Pinterest or YouTube export and get feedback on what works, what holds you back, and what to create next, each idea with a ready-made AI prompt. Your file never leaves your browser.">
+<meta property="og:title" content="BoardScope: get ahead of the game on Pinterest and YouTube">
+<meta property="og:description" content="Drop in your Pinterest or YouTube export. See what works, what to create next, and copy the AI prompt to make it. Free, and your file is never uploaded.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://boardscope.org/">
 <link rel="canonical" href="https://boardscope.org/">
@@ -123,6 +123,12 @@ button:hover, .button:hover { transform: translateY(-1px); }
 button:active, .button:active { transform: translateY(1px); }
 button.quiet { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
 
+/* platform switch */
+.switch { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 20px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--sheet); }
+.switch button { background: transparent; color: var(--ink); padding: 8px 18px; font-size: 15px; border-radius: 999px; }
+.switch button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.switch button:hover, .switch button:active { transform: none; }
+
 /* drop zone */
 .drop {
   margin-top: 34px; max-width: 520px; padding: 24px;
@@ -155,6 +161,7 @@ button.quiet { background: transparent; color: var(--ink); border: 1.5px solid v
 .sample-tag { border: 1px dashed var(--muted); border-radius: 4px; padding: 2px 7px; }
 .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 22px; }
 .niche { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; margin-top: 6px; overflow-wrap: anywhere; }
+.niche.long { font-size: 21px; letter-spacing: -.01em; line-height: 1.2; }
 .niche-note { font-size: 15px; margin-top: 8px; }
 
 .bars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
@@ -164,6 +171,9 @@ button.quiet { background: transparent; color: var(--ink); border: 1.5px solid v
 .bars .fill { display: block; height: 100%; background: var(--accent); border-radius: 2px; min-width: 2px; }
 .bars .rest .fill { background: var(--muted); }
 .bars .pct { text-align: right; }
+.bars.stack { gap: 10px; }
+.bars.stack li { grid-template-columns: minmax(0, 1fr) 40px; row-gap: 3px; }
+.bars.stack .name { grid-column: 1 / -1; }
 
 .findings { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 1.4; }
 .findings li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: start; overflow-wrap: anywhere; }
@@ -222,6 +232,23 @@ form .fine, form .msg { margin-top: 12px; }
 .unlock .fine { font-size: 13px; margin-top: 10px; }
 .unlock .msg { margin-top: 8px; }
 
+/* content ideas and their prompts */
+.kind { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.idea-title { font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.2; margin-top: 4px; }
+.idea-why { font-size: 15px; line-height: 1.4; margin-top: 6px; }
+.idea-one { margin-top: 10px; }
+.prompt { margin-top: 10px; display: grid; gap: 8px; justify-items: start; }
+.prompt button { padding: 10px 16px; font-size: 15px; }
+.prompt details { width: 100%; font-size: 14px; }
+.prompt summary { cursor: pointer; color: var(--muted); }
+.prompt pre { margin: 8px 0 0; padding: 14px; background: color-mix(in srgb, var(--line) 35%, transparent); border-radius: 6px; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.ideas { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+.ideas li { border-top: 1px solid var(--line); padding-top: 16px; min-width: 0; }
+.platforms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+.platforms span { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--muted); }
+.platforms .on { border-color: var(--accent); color: var(--accent); }
+.platform-note { margin-top: 10px; }
+
 /* the full report */
 .full-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; }
 .full-range { font-family: var(--mono); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
@@ -268,6 +295,7 @@ a { color: var(--accent); }
   .versus > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .block { padding: 52px 0; }
   .full-grid { grid-template-columns: minmax(0, 1fr); }
+  .ideas { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 420px) {
   .wrap { padding: 0 16px; }
@@ -308,19 +336,23 @@ a { color: var(--accent); }
   <main>
     <section class="hero">
       <div class="pitch">
-        <p class="eyebrow">A Pinterest check-up, in your browser</p>
-        <h1>Find out what your Pinterest account is <mark>actually</mark> good at.</h1>
-        <p class="lede">Drop in the statistics file Pinterest lets you export. You get one clear report: your strongest theme, what holds you back, and what to do this month.</p>
+        <div class="switch" role="group" aria-label="Choose your platform">
+          <button type="button" data-platform="pinterest" aria-pressed="true">Pinterest</button>
+          <button type="button" data-platform="youtube" aria-pressed="false">YouTube</button>
+        </div>
+        <p class="eyebrow" id="eyebrow">Get ahead of the game on Pinterest</p>
+        <h1>Find out what to <mark>post next</mark> on <span id="where">Pinterest</span>.</h1>
+        <p class="lede" id="lede">Drop in the statistics file Pinterest lets you export. You get more than analytics: your strongest theme, what holds you back, and content ideas for your niche, each with a ready-made prompt for your favourite AI.</p>
         <p class="lede">The short report is free and asks for nothing. The full report is free for the first 50 people. Your file is read in your browser and is never uploaded.</p>
 
         <div class="drop" id="drop">
-          <strong>Drop your Pinterest export here</strong>
+          <strong id="drop-title">Drop your Pinterest export here</strong>
           <div class="row">
-            <input id="file" type="file" accept=".csv,text/csv">
+            <input id="file" type="file" accept=".csv,.zip,text/csv,application/zip">
             <label class="button" for="file">Choose a file</label>
             <button type="button" class="quiet" id="show-sample" hidden>Show the sample again</button>
           </div>
-          <p class="fine">To get the file: open Pinterest on a computer, go to Analytics, then Overview, and click Export.</p>
+          <p class="fine" id="how">To get the file: open Pinterest on a computer, go to Analytics, then Overview, and click Export.</p>
           <p class="msg" id="drop-msg" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -335,39 +367,42 @@ a { color: var(--accent); }
       <ol class="steps">
         <li>
           <h3>Export your statistics</h3>
-          <p>In Pinterest on a computer: Analytics, Overview, Export. You get one small file. A business account is needed, and it is free.</p>
+          <p id="step-export">In Pinterest on a computer: Analytics, Overview, Export. You get one small file. A business account is needed, and it is free.</p>
         </li>
         <li>
           <h3>Drop the file above</h3>
           <p>The short report appears at once. Leave your email under it and the full report opens right away.</p>
         </li>
         <li>
-          <h3>Do three things</h3>
-          <p>You leave with a short list for the month, written in plain words. Come back in 30 days and compare.</p>
+          <h3>Create what the numbers ask for</h3>
+          <p>Each idea comes with a prompt. Paste it into ChatGPT, Gemini or any other AI and you get titles, scripts and descriptions built on your own numbers.</p>
         </li>
       </ol>
     </section>
 
     <section class="block">
-      <h2>Built for people who do not want another subscription.</h2>
+      <h2>Analytics tell you what happened. BoardScope gets you ahead: it tells you what to make next.</h2>
       <div class="versus">
         <div>
-          <h3>Monthly Pinterest tools</h3>
+          <h3>Analytics tools</h3>
           <ul>
-            <li>Billed every month</li>
-            <li>Made for scheduling pins every day</li>
             <li>Charts you have to interpret yourself</li>
+            <li>Stop at the numbers</li>
+            <li>Billed every month</li>
           </ul>
         </div>
         <div>
           <h3>BoardScope</h3>
           <ul>
-            <li>No account and no password to give</li>
-            <li>Made for a quick look a few times a year</li>
-            <li>Tells you what the numbers mean and what to do</li>
+            <li>Says what the numbers mean, in plain words</li>
+            <li>Content ideas for your niche: pins, videos, Shorts, series</li>
+            <li>A ready-made AI prompt for each idea</li>
+            <li>No subscription and no password to give</li>
           </ul>
         </div>
       </div>
+      <p class="platforms"><span class="on">Pinterest: open</span><span class="on">YouTube: open</span><span>Instagram: next</span><span>TikTok: next</span><span>Facebook: next</span></p>
+      <p class="fine platform-note">Pinterest and YouTube are open. The same check-up is being built for the other platforms.</p>
     </section>
 
     <section class="block">
@@ -379,7 +414,7 @@ a { color: var(--accent); }
         </div>
         <div>
           <dt>What does the report look at?</dt>
-          <dd>What Pinterest puts in its export: your daily numbers, your top boards and your top 50 pins. The export has no pin titles, so the advice is by board.</dd>
+          <dd>For Pinterest: what Pinterest puts in its export, which is your daily numbers, your top boards and your top 50 pins. For YouTube: the table of your videos, with their views, click-through rate, subscribers and watch time, for the dates you chose.</dd>
         </div>
         <div>
           <dt>Is it really free?</dt>
@@ -387,28 +422,36 @@ a { color: var(--accent); }
         </div>
         <div>
           <dt>What does the full report add?</dt>
-          <dd>Every board ranked with its engagement and clicks, your top pins with links, your best days of the week, everything we found, and the whole action list. You can print it or save it as a PDF.</dd>
+          <dd>The rest of your content ideas with their AI prompts, one prompt that holds all your numbers, every board or video ranked with its rates, and your best days of the week. You can print it or save it as a PDF.</dd>
         </div>
         <div>
           <dt>Why do you ask for my email?</dt>
           <dd>Only for the full report. We may write to you once to ask what you thought of it, and once when a new version opens. There is no newsletter, and you can <a href="privacy.html#remove">have it removed</a>.</dd>
         </div>
         <div>
-          <dt>Is this made by Pinterest?</dt>
-          <dd>No. BoardScope is an independent project and is not affiliated with Pinterest.</dd>
+          <dt>Do you run an AI on my numbers?</dt>
+          <dd>No. The ideas are worked out from your numbers inside your browser. The prompts are text you copy into the AI you already use. BoardScope sends nothing to any AI.</dd>
+        </div>
+        <div>
+          <dt>Does it work for YouTube, Instagram, TikTok or Facebook?</dt>
+          <dd>Pinterest and YouTube are open today: choose yours at the top of the page. Instagram, TikTok and Facebook are not ready yet. They are being built one at a time.</dd>
+        </div>
+        <div>
+          <dt>Is this made by Pinterest or YouTube?</dt>
+          <dd>No. BoardScope is an independent project and is not affiliated with Pinterest, YouTube or Google.</dd>
         </div>
       </dl>
     </section>
 
     <section class="block more">
       <h2>The full report is free for the first 50 people.</h2>
-      <p class="intro">Drop your file, leave your email under the short report, and the full one opens at once. After the first 50, it is planned at $12, paid once.</p>
+      <p class="intro">Drop your file, leave your email under the short report, and the full one opens at once, with all your content ideas and their AI prompts. After the first 50, it is planned at $12, paid once.</p>
       <p class="intro"><a class="button" href="#drop">Drop my file</a></p>
     </section>
   </main>
 
   <footer>
-    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest. <a href="privacy.html">Privacy and email removal</a>
+    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest, YouTube or Google. <a href="privacy.html">Privacy and email removal</a>
   </footer>
 </div>
 
@@ -489,6 +532,78 @@ function pct(x) { return x >= 9.95 || x === 0 ? String(Math.round(x)) : x.toFixe
 function per1000(part, whole) { return whole ? (part / whole * 1000) : 0; }
 function fmt1(x) { return x >= 10 ? String(Math.round(x)) : x.toFixed(1); }
 
+// Content ideas, worked out from the same facts as the findings. Nothing here calls an AI:
+// each idea carries a prompt, with the visitor's own numbers in it, for the AI they already use.
+function buildIdeas(facts, boards, report) {
+  const ideas = [];
+  const top = facts.top;
+  if (!top) return { ideas, strategist: "" };
+  const q = s => "\u201C" + s + "\u201D";
+  const share = facts.share;
+  const period = report.range ? " for " + report.range.replace(/\s*-\s*(?=\d{4})/, " to ") : "";
+  const lines = ["I run a Pinterest account. These are my real numbers" + period + ":"];
+  lines.push("- Impressions by board: " + boards.slice(0, 6).map(b => b.name + " " + pct(share(b)) + "%").join(", ") +
+    (boards.length > 6 ? ", and " + (boards.length - 6) + " smaller boards" : "") + ".");
+  if (facts.word) lines.push("- My strongest theme is " + q(facts.word) + ": " + facts.wordCount + " boards about it bring " + pct(facts.wordShare) + "% of my impressions.");
+  else lines.push("- My strongest board is " + q(top.name) + ".");
+  if (facts.bestOut) lines.push("- " + q(facts.bestOut.board.name) + " sends the most visitors to my site: " + fmt1(facts.bestOut.rate) + " outbound clicks per 1,000 impressions, against " + fmt1(facts.bestOut.accountOut) + " for the whole account.");
+  if (facts.worst) lines.push("- " + q(facts.worst.board.name) + " is seen a lot but gets little reaction: " + pct(facts.worst.rate) + "% engagement, against " + pct(facts.worst.accountEng) + "% for the whole account.");
+  if (facts.weak) lines.push("- These boards bring under 3% of my impressions each: " + facts.weak.map(b => b.name).join(", ") + ".");
+  if (facts.bestDay) lines.push("- My best day of the week is " + facts.bestDay + ".");
+  const context = lines.join("\n");
+  const rules = "Write in plain words. Do not invent numbers about my account: use only the ones above.";
+  const add = (kind, title, why, ask) => ideas.push({ kind, title, why, prompt: context + "\n\n" + ask + "\n\n" + rules });
+
+  add("pins", "Make 5 new pins for " + q(top.name),
+    "It brings " + pct(share(top)) + "% of your impressions. More of what already works is the safest bet.",
+    "Give me 10 pin ideas for my board " + q(top.name) + ". For each one: a title under 100 characters with the main keyword first, a two-sentence description with three keywords, the text to put on the image (six words at most), and what the image should show. No two ideas with the same angle. Then tell me which 5 to post first, and why.");
+
+  const videoBoard = facts.bestOut ? facts.bestOut.board : top;
+  add("video", "Film a 15-second video pin for " + q(videoBoard.name),
+    facts.bestOut ? "This board sends the most visitors to your site. A video gives it a second chance to be seen."
+                  : "Your strongest board deserves a video version.",
+    "Write 3 scripts for a vertical video pin of 10 to 15 seconds for my board " + q(videoBoard.name) + ". For each one: the first two seconds (what is seen, and on-screen text of seven words at most), a list of four or five shots I can film with a phone, the closing line that makes people click through to my site, and a title and description for the pin.");
+
+  if (facts.topPin) {
+    add("remake", "Make 3 new versions of your top pin",
+      facts.topPin.share >= 30 ? "One pin brings " + pct(facts.topPin.share) + "% of the impressions of your top " + facts.topPin.count + " pins. Give it siblings before it fades."
+                               : "Your most seen pin is the best template you have.",
+      "My best pin is this one: " + facts.topPin.url + "\nIts title is: [paste the title]\nIts image shows: [describe it in one line]\n\nPropose 3 new versions of it. Each keeps what works and changes one thing: the angle, the title, or the image. For each version give the title, the description, the text on the image and what the image shows. Make one of the three a short video.");
+  }
+
+  if (facts.worst) {
+    add("rewrite", "Rewrite the titles of " + q(facts.worst.board.name),
+      "People see this board but do not react. Titles and images are the first thing to change.",
+      "Here are the titles of my five most seen pins on " + q(facts.worst.board.name) + ":\n[paste them, one per line]\n\nRewrite each title in three ways: one that names the result, one that names the problem it solves, one with a number. Then tell me what the images should change to match.");
+  }
+
+  const subject = facts.word || top.name;
+  add("series", "Start a series on " + q(subject),
+    facts.word ? facts.wordCount + " of your boards share this theme and bring " + pct(facts.wordShare) + "% of your impressions. A series gives people a reason to follow."
+               : "A series on your strongest board gives people a reason to follow.",
+    "Plan a series of 6 pins on " + q(subject) + " that people would want to save one after the other. Give the series a name, a common visual format, the 6 titles, and what each pin shows or teaches. Make 2 of the 6 short videos, with their shot lists.");
+
+  add("plan", "Your posting plan for the next 4 weeks",
+    facts.bestDay ? facts.bestDay + " is your best day. A fixed rhythm, with your strongest pin on that day, beats posting in bursts."
+                  : "A fixed rhythm beats posting in bursts.",
+    "Build me a posting calendar for the next 4 weeks: 3 pins a week on " + q(top.name) +
+    (facts.second ? ", 1 a week on " + q(facts.second.name) : "") +
+    (facts.bestDay ? ", with the strongest pin of the week on " + facts.bestDay : "") +
+    ". For each slot give the pin idea in one line and say whether it is an image or a video." +
+    (facts.weak ? " Leave these boards out for now: " + facts.weak.map(b => b.name).join(", ") + "." : ""));
+
+  if (boards.length >= 3) {
+    add("board", "Open one new board next to your theme",
+      facts.weak ? "Your weakest boards are far from your theme. A closer one can take their place."
+                 : "A new board close to your theme widens what you are found for.",
+      "Suggest 5 new board ideas close to my strongest theme that I do not cover yet. For each: a board name with the keywords first, a description of two sentences, and 5 pin ideas to start it." +
+      (facts.weak ? " Tell me which of my weak boards I could merge into them." : ""));
+  }
+
+  const strategist = context + "\n\nAct as my Pinterest strategist. First ask me three questions: my goal, my audience, and how much time I have each week. Then give me a 30-day content plan built on the numbers above: what to post, on which board, on which day, and which pins should be videos.\n\n" + rules;
+  return { ideas, strategist };
+}
+
 function analyze(data) {
   const boards = data.boards.slice().sort((a, b) => b.imp - a.imp);
   const N = boards.length;
@@ -497,10 +612,12 @@ function analyze(data) {
   const report = { range: data.range, theme: "", note: "", bars: [], findings: [], todo: [], thin: false };
   const fix = [], keep = [], watch = [];
   const todo = [];
+  const facts = {};
 
   if (N && total > 0) {
     const share = b => b.imp / total * 100;
     const top = boards[0];
+    facts.top = top; facts.second = boards[1] || null; facts.share = share;
 
     // strongest theme: a word shared by several boards, or else the top board
     const weight = new Map(), count = new Map();
@@ -517,6 +634,7 @@ function analyze(data) {
     }
     const wordShare = wordImp / total * 100;
     if (word && wordShare >= 30 && wordShare > share(top)) {
+      facts.word = word; facts.wordShare = wordShare; facts.wordCount = count.get(word);
       report.theme = word[0].toUpperCase() + word.slice(1);
       report.note = "Boards about \u201C" + word + "\u201D bring " + pct(wordShare) + "% of your impressions (" + count.get(word) + " of your " + N + " boards).";
     } else {
@@ -545,6 +663,7 @@ function analyze(data) {
     // boards that bring almost nothing
     const weak = boards.filter(b => share(b) < 3);
     if (weak.length >= 2 && N >= 4) {
+      facts.weak = weak;
       fix.push({ score: weak.length / N * 100, text: weak.length + " of your " + N + " boards bring under 3% of your impressions each. They pull the account away from its theme." });
       todo.push({ rank: 2, text: "Stop pinning to your " + weak.length + " weakest boards for 30 days and compare." });
     }
@@ -559,6 +678,7 @@ function analyze(data) {
       if (worst) {
         const rate = worst.eng / worst.imp * 100;
         if (rate < accountEng * 0.6) {
+          facts.worst = { board: worst, rate, accountEng };
           fix.push({ score: (1 - rate / accountEng) * 100, text: "\u201C" + worst.name + "\u201D is seen a lot but gets little reaction: " + pct(rate) + "% engagement, against " + pct(accountEng) + "% for the whole account. Rework its titles and images." });
           todo.push({ rank: 3, text: "Remake the 3 most seen pins of \u201C" + worst.name + "\u201D with a clearer title." });
         }
@@ -574,6 +694,7 @@ function analyze(data) {
         if (share(b) >= 5 && b.out >= 5 && (!best || b.out / b.imp > best.out / best.imp)) best = b;
       }
       if (best && per1000(best.out, best.imp) >= accountOut * 1.3) {
+        facts.bestOut = { board: best, rate: per1000(best.out, best.imp), accountOut };
         keep.push({ score: (per1000(best.out, best.imp) / accountOut - 1) * 50, text: "\u201C" + best.name + "\u201D sends the most visitors to your site: " + fmt1(per1000(best.out, best.imp)) + " outbound clicks per 1,000 impressions, against " + fmt1(accountOut) + " for the whole account." });
         todo.push({ rank: 4, text: "Reuse the title and image style of \u201C" + best.name + "\u201D on your next 5 pins." });
       }
@@ -610,6 +731,7 @@ function analyze(data) {
     let bestDay = -1, bestAvg = 0;
     for (let i = 0; i < 7; i++) { if (n[i] && sum[i] / n[i] > bestAvg) { bestAvg = sum[i] / n[i]; bestDay = i; } }
     if (bestDay >= 0 && overall > 0 && bestAvg >= overall * 1.12) {
+      facts.bestDay = DAYS[bestDay];
       keep.push({ score: (bestAvg / overall - 1) * 100, text: DAYS[bestDay] + " is your best day: " + pct((bestAvg / overall - 1) * 100) + "% above your average day." });
       todo.push({ rank: 6, text: "Publish your best pin of the week on " + DAYS[bestDay] + "." });
     }
@@ -620,6 +742,7 @@ function analyze(data) {
   const pinTotal = pins.reduce((s, p) => s + p.v, 0);
   if (pins.length >= 5 && pinTotal > 0) {
     const topShare = pins[0].v / pinTotal * 100;
+    facts.topPin = { url: pins[0].url, share: topShare, count: pins.length };
     if (topShare >= 30) {
       watch.push({ score: topShare, text: "One pin brings " + pct(topShare) + "% of the " + metric.toLowerCase() + " of your top " + pins.length + " pins. If it fades, the account fades with it." });
       todo.push({ rank: 5, text: "Make 3 new versions of your top pin." });
@@ -648,6 +771,11 @@ function analyze(data) {
   todo.sort((a, b) => a.rank - b.rank);
   report.todo = todo.slice(0, 3).map(t => t.text);
   if (report.todo.length < 3) report.todo.push("Export again in 30 days and compare the two reports.");
+
+  // what to create next, each idea with a prompt the visitor pastes into their own AI
+  const made = buildIdeas(facts, boards, report);
+  report.ideas = made.ideas;
+  report.strategist = made.strategist;
 
   // the full report: the same analysis with nothing left out
   const rows = boards.map(b => ({
@@ -681,6 +809,425 @@ function analyze(data) {
     daily: daily.map(d => d.v), dayTotal, dayAvg: daily.length ? dayTotal / daily.length : 0, bestDate, week
   };
   return report;
+}
+
+// ---------------------------------------------------------------- YouTube
+// YouTube Studio, Advanced mode, "Export current view" gives a .zip with three files.
+// "Table data.csv" has one row per video; "Totals.csv" has the views of each day.
+
+const YT_STOP = new Set(("video videos short shorts part episode vlog what why when this that you are was were ever not can will " +
+  "have has its out all one two day days get got just like about than them they here there into over under full official use").split(" "));
+
+function clip(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1).trimEnd() + "\u2026" : s; }
+function whole(n) { return Math.round(n).toLocaleString("en-US"); }
+function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+function secs(s) {
+  s = String(s == null ? "" : s).trim();
+  if (s.includes(":")) return s.split(":").reduce((t, part) => t * 60 + num(part), 0);
+  return num(s);
+}
+
+function youtubeColumns(header) {
+  const col = {};
+  (header || []).forEach((h, i) => {
+    const k = String(h).replace(/^\uFEFF/, "").trim().toLowerCase();
+    const set = name => { if (!(name in col)) col[name] = i; };
+    if (k === "content" || k === "video" || k === "video id") set("id");
+    else if (k.includes("title")) set("title");
+    else if (k.includes("publish")) set("published");
+    else if (k === "duration") set("dur");
+    else if (k === "views") set("views");
+    else if (k.startsWith("watch time")) set("watch");
+    else if (k === "subscribers") set("subs");
+    else if (k === "impressions") set("imp");
+    else if (k.includes("click-through")) set("ctr");
+    else if (k === "average view duration") set("avd");
+    else if (k.startsWith("average percentage viewed")) set("apv");
+    else if (k === "date") set("date");
+  });
+  return col;
+}
+
+function looksYouTube(text) {
+  const first = String(text).replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
+  const col = youtubeColumns(parseCSV(first, ",")[0]);
+  return "views" in col && ("title" in col || "id" in col);
+}
+
+function readYouTube(tableText, totalsText) {
+  const rows = parseCSV(String(tableText).replace(/^\uFEFF/, ""), ",").filter(r => r.some(c => String(c).trim() !== ""));
+  const col = youtubeColumns(rows[0]);
+  if (!("views" in col) || !("title" in col || "id" in col)) throw new Error("not-an-export");
+  if ("date" in col) throw new Error("youtube-chart-file");
+  const get = (r, k) => (k in col ? String(r[col[k]] == null ? "" : r[col[k]]).trim() : "");
+  const data = {
+    videos: [], total: null, daily: [], range: "",
+    has: { ctr: "ctr" in col && "imp" in col, subs: "subs" in col, dur: "dur" in col, watched: "apv" in col || ("avd" in col && "dur" in col) }
+  };
+  for (const r of rows.slice(1)) {
+    const first = String(r[0] || "").trim();
+    const row = {
+      id: get(r, "id"), title: get(r, "title"), views: num(get(r, "views")), watch: num(get(r, "watch")), subs: num(get(r, "subs")),
+      imp: num(get(r, "imp")), ctr: num(get(r, "ctr")), dur: secs(get(r, "dur")), avd: secs(get(r, "avd")), apv: num(get(r, "apv"))
+    };
+    // the first row of the export is the total of the channel, not a video
+    const unnamed = !row.title && !get(r, "published") && !/^[\w-]{11}$/.test(row.id);
+    if (/^total$/i.test(first) || (unnamed && !data.total && !data.videos.length)) { data.total = row; continue; }
+    if (unnamed) continue;
+    if (!row.title) row.title = row.id || "Untitled video";
+    data.videos.push(row);
+  }
+  if (totalsText) {
+    for (const r of parseCSV(String(totalsText).replace(/^\uFEFF/, ""), ",")) {
+      const a = String(r[0] || "").trim();
+      if (r.length < 2) continue;
+      let date = "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(a)) date = a;
+      else if (/\d{4}/.test(a)) {
+        const stamp = Date.parse(a + " UTC");
+        if (!Number.isNaN(stamp)) date = new Date(stamp).toISOString().slice(0, 10);
+      }
+      if (date) data.daily.push({ date, v: num(r[r.length - 1]) });
+    }
+    data.daily.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
+    if (data.daily.length) data.range = data.daily[0].date + " - " + data.daily[data.daily.length - 1].date;
+  }
+  return data;
+}
+
+// Video ideas, worked out from the same facts as the findings. Nothing here calls an AI.
+function buildVideoIdeas(facts, videos, report) {
+  const ideas = [];
+  const top = facts.top;
+  if (!top) return { ideas, strategist: "" };
+  const q = s => "\u201C" + clip(s, 70) + "\u201D";
+  const t = s => "\u201C" + clip(s, 46) + "\u201D";
+  const share = facts.share;
+  const period = report.range ? " for " + report.range.replace(/\s*-\s*(?=\d{4})/, " to ") : "";
+  const lines = ["I run a YouTube channel. These are my real numbers" + period + ":"];
+  lines.push("- Views by video: " + videos.slice(0, 5).map(v => q(v.title) + " " + pct(share(v)) + "%").join(", ") +
+    (videos.length > 5 ? ", and " + (videos.length - 5) + " more videos" : "") + ".");
+  if (facts.word) lines.push("- My strongest theme is " + q(facts.word) + ": " + facts.wordCount + " videos about it bring " + pct(facts.wordShare) + "% of my views.");
+  else lines.push("- My strongest video is " + q(top.title) + ".");
+  if (facts.lowCtr) lines.push("- " + q(facts.lowCtr.title) + " is shown a lot but rarely clicked: " + pct(facts.lowCtr.ctr) + "% click-through, against " + pct(facts.channelCtr) + "% for the channel.");
+  if (facts.highCtr) lines.push("- " + q(facts.highCtr.title) + " gets clicked the most when it is shown: " + pct(facts.highCtr.ctr) + "% click-through.");
+  if (facts.bestSubs) lines.push("- " + q(facts.bestSubs.video.title) + " brings the most subscribers: " + fmt1(facts.bestSubs.rate) + " per 1,000 views, against " + fmt1(facts.bestSubs.channelSubs) + " for the channel.");
+  const both = facts.formats && facts.formats.short.n > 0 && facts.formats.long.n > 0;
+  if (both) lines.push("- My " + facts.formats.short.n + " videos of a minute or less get " + whole(facts.formats.short.avg) + " views each on average, my " + facts.formats.long.n + " longer ones " + whole(facts.formats.long.avg) + ".");
+  if (facts.early) lines.push("- Viewers leave " + q(facts.early.video.title) + " early: they watch " + pct(facts.early.rate) + "% of it, against " + pct(facts.early.avg) + "% on average.");
+  if (facts.bestDay) lines.push("- My best day of the week is " + facts.bestDay + ".");
+  const context = lines.join("\n");
+  const rules = "Write in plain words. Do not invent numbers about my channel: use only the ones above.";
+  const add = (kind, title, why, ask) => ideas.push({ kind, title, why, prompt: context + "\n\n" + ask + "\n\n" + rules });
+
+  add("video", "Make a follow-up to " + t(top.title),
+    "It brings " + pct(share(top)) + "% of your views. Your audience has already told you what it wants.",
+    "Give me 5 ideas for a follow-up to my video " + q(top.title) + ". For each one: a title under 60 characters, the thumbnail (what it shows, and three words at most on it), the hook for the first 15 seconds, and an outline in five points. No two ideas with the same angle. Then tell me which one to film first, and why.");
+
+  const bestLong = videos.find(v => v.dur > 60), bestShort = videos.find(v => v.dur > 0 && v.dur <= 60);
+  if (bestLong) {
+    add("shorts", "Cut 3 Shorts from " + t(bestLong.title),
+      "A Short is the cheapest way to bring new viewers to a video that already works.",
+      "Here is the transcript of my video " + q(bestLong.title) + ":\n[paste the transcript, or describe the video in a few lines]\n\nPropose 3 Shorts of under 60 seconds drawn from it. For each one: the moment to use, the on-screen text for the first two seconds (seven words at most), the script, a title, and the closing line that sends viewers to the full video.");
+  } else if (bestShort) {
+    add("long video", "Turn " + t(bestShort.title) + " into a longer video",
+      "It is your most watched short video. A longer version gives people more reasons to subscribe.",
+      "My short video " + q(bestShort.title) + " works well. Outline a longer version of 5 to 8 minutes: the title, the thumbnail, the hook for the first 15 seconds, the sections with what is said in each, and the closing line.");
+  }
+
+  if (facts.lowCtr) {
+    add("title", "New title and thumbnail for " + t(facts.lowCtr.title),
+      "It is shown a lot but rarely clicked. The title and the thumbnail are the first thing to change.",
+      "My video " + q(facts.lowCtr.title) + " is shown a lot but rarely clicked. Give me 5 new titles under 60 characters: one that names the result, one that names the problem, one with a number, one that opens a question, one that is blunt. Then give me 3 thumbnail ideas: what the picture shows, and three words at most on it.");
+  }
+
+  if (facts.early) {
+    add("hook", "Rewrite the opening of " + t(facts.early.video.title),
+      "Viewers leave it early. The first 30 seconds decide the rest.",
+      "Here is how my video " + q(facts.early.video.title) + " opens:\n[paste the first 30 seconds of the script]\n\nWrite 3 new openings of 30 seconds at most. Each one says in its first sentence what the viewer will get, shows something within five seconds, and drops any greeting or introduction.");
+  }
+
+  const subject = facts.word || top.title;
+  add("series", "Start a series on " + t(subject),
+    facts.word ? facts.wordCount + " of your videos share this theme and bring " + pct(facts.wordShare) + "% of your views. A series gives people a reason to subscribe."
+               : "A series around your strongest video gives people a reason to subscribe.",
+    "Plan a series of 6 videos on " + q(subject) + " that people would want to watch one after the other. Give the series a name, a common title format, a common thumbnail format, the 6 titles, and the hook of each one. Make 2 of the 6 short videos of under a minute.");
+
+  if (facts.bestSubs && facts.bestSubs.video !== top) {
+    add("subscribers", "Make part 2 of " + t(facts.bestSubs.video.title),
+      "It turns viewers into subscribers better than any other video of yours.",
+      "My video " + q(facts.bestSubs.video.title) + " brings the most subscribers. Plan a second part: the title, the thumbnail, the hook, an outline in five points, and the sentence, placed before the end, that asks viewers to subscribe and says what they get if they do.");
+  }
+
+  add("plan", "Your upload plan for the next 4 weeks",
+    facts.bestDay ? facts.bestDay + " is your best day. A fixed rhythm, with your main video on that day, beats uploading in bursts."
+                  : "A fixed rhythm beats uploading in bursts.",
+    "Build me an upload calendar for the next 4 weeks" + (both ? ": 1 longer video and 2 videos of under a minute each week" : ": 1 video each week") +
+    (facts.word ? ", most of them on " + q(facts.word) : "") +
+    (facts.bestDay ? ", with the main video of the week on " + facts.bestDay : "") +
+    ". For each slot give the video idea in one line, its title, and its thumbnail in one line.");
+
+  const strategist = context + "\n\nAct as my YouTube strategist. First ask me three questions: my goal, my audience, and how much time I have each week. Then give me a 30-day content plan built on the numbers above: which videos to make, in which order, which ones should be short, and what each title and thumbnail should be.\n\n" + rules;
+  return { ideas, strategist };
+}
+
+function analyzeYouTube(data) {
+  const videos = data.videos.slice().sort((a, b) => b.views - a.views);
+  const N = videos.length;
+  const total = videos.reduce((s, v) => s + v.views, 0);
+  const report = {
+    platform: "youtube", range: data.range, theme: "", note: "", bars: [], findings: [], todo: [], thin: false,
+    themeLabel: "Your strongest theme", barsLabel: "Views by video",
+    foot: "Worked out from the video table of your export, inside your browser. It covers the dates you chose in YouTube Studio."
+  };
+  const fix = [], keep = [], watch = [], todo = [];
+  const facts = { has: data.has };
+  const q = s => "\u201C" + clip(s, 60) + "\u201D";
+  const sum = (list, key) => list.reduce((s, v) => s + v[key], 0);
+
+  if (N && total > 0) {
+    const share = v => v.views / total * 100;
+    const top = videos[0];
+    facts.top = top; facts.second = videos[1] || null; facts.share = share;
+
+    // strongest theme: a word, or two words in a row, shared by several titles
+    const weight = new Map(), count = new Map();
+    const ok = w => w.length >= 3 && !STOP.has(w) && !YT_STOP.has(w) && !/^\d+$/.test(w);
+    for (const v of videos) {
+      const words = v.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+      const keys = new Set();
+      for (let i = 0; i < words.length; i++) {
+        if (!ok(words[i])) continue;
+        keys.add(words[i]);
+        if (i + 1 < words.length && ok(words[i + 1])) keys.add(words[i] + " " + words[i + 1]);
+      }
+      for (const k of keys) {
+        weight.set(k, (weight.get(k) || 0) + v.views);
+        count.set(k, (count.get(k) || 0) + 1);
+      }
+    }
+    let word = "", wordViews = 0, pair = "", pairViews = 0;
+    for (const [k, w] of weight) {
+      if (count.get(k) < 2) continue;
+      if (k.includes(" ")) { if (w > pairViews) { pair = k; pairViews = w; } }
+      else if (w > wordViews) { word = k; wordViews = w; }
+    }
+    if (pair && pairViews >= wordViews * 0.8) { word = pair; wordViews = pairViews; }
+    const wordShare = wordViews / total * 100;
+    if (word && N >= 3 && wordShare >= 30 && wordShare > share(top)) {
+      facts.word = word; facts.wordShare = wordShare; facts.wordCount = count.get(word);
+      report.theme = word[0].toUpperCase() + word.slice(1);
+      report.note = "Videos about \u201C" + word + "\u201D bring " + pct(wordShare) + "% of your views (" + count.get(word) + " of your " + N + " videos).";
+    } else {
+      report.themeLabel = "Your strongest video";
+      report.theme = clip(top.title, 48);
+      report.note = N === 1 ? "It is the only video in your export." : "This one video brings " + pct(share(top)) + "% of your views.";
+    }
+
+    // bars: top 4 videos, then the rest together
+    const shown = videos.slice(0, 4);
+    const rest = videos.slice(4);
+    const restShare = rest.reduce((s, v) => s + share(v), 0);
+    const scale = Math.max(share(top), restShare) || 1;
+    for (const v of shown) report.bars.push({ name: v.title, share: share(v), width: share(v) / scale * 100 });
+    if (rest.length) report.bars.push({ name: rest.length + " other video" + (rest.length > 1 ? "s" : ""), share: restShare, width: restShare / scale * 100, rest: true });
+
+    // one video carries the channel
+    if (N >= 5 && share(top) >= 30) {
+      watch.push({ score: share(top), text: "One video brings " + pct(share(top)) + "% of your views: " + q(top.title) + ". If it fades, the channel fades with it." });
+    }
+    todo.push({ rank: 1, text: facts.word ? "Make your next video about \u201C" + facts.word + "\u201D." : "Make a follow-up to " + q(top.title) + "." });
+
+    // shown a lot, clicked little; and the opposite
+    const totalImp = sum(videos, "imp");
+    if (data.has.ctr && totalImp > 0) {
+      const channelCtr = videos.reduce((s, v) => s + v.imp * v.ctr, 0) / totalImp;
+      facts.channelCtr = channelCtr;
+      if (channelCtr > 0) {
+        let low = null;
+        for (const v of videos) { if (v.imp / totalImp >= 0.08 && v.ctr > 0 && (!low || v.ctr < low.ctr)) low = v; }
+        if (low && low.ctr < channelCtr * 0.6) {
+          facts.lowCtr = low;
+          fix.push({ score: (1 - low.ctr / channelCtr) * 100, text: q(low.title) + " is shown a lot but rarely clicked: " + pct(low.ctr) + "% click-through, against " + pct(channelCtr) + "% for the channel. Change its title and thumbnail." });
+          todo.push({ rank: 2, text: "Change the title and thumbnail of " + q(low.title) + "." });
+        }
+        let high = null;
+        for (const v of videos) { if (v !== top && v.imp >= 200 && v.imp / totalImp >= 0.02 && (!high || v.ctr > high.ctr)) high = v; }
+        if (high && high.ctr >= channelCtr * 1.3) {
+          facts.highCtr = high;
+          keep.push({ score: (high.ctr / channelCtr - 1) * 60, text: q(high.title) + " gets clicked when it is shown: " + pct(high.ctr) + "% click-through, against " + pct(channelCtr) + "% for the channel. Its title and thumbnail work." });
+          todo.push({ rank: 5, text: "Reuse the title and thumbnail style of " + q(high.title) + " on your next video." });
+        }
+      }
+    }
+
+    // the video that turns viewers into subscribers
+    const channelSubs = per1000(sum(videos, "subs"), total);
+    if (data.has.subs && channelSubs > 0) {
+      let best = null;
+      for (const v of videos) { if (share(v) >= 3 && v.subs >= 3 && (!best || v.subs / v.views > best.subs / best.views)) best = v; }
+      if (best && per1000(best.subs, best.views) >= channelSubs * 1.3) {
+        const rate = per1000(best.subs, best.views);
+        facts.bestSubs = { video: best, rate, channelSubs };
+        keep.push({ score: (rate / channelSubs - 1) * 50, text: q(best.title) + " turns viewers into subscribers: " + fmt1(rate) + " new subscribers per 1,000 views, against " + fmt1(channelSubs) + " for the channel." });
+        todo.push({ rank: 3, text: "Make a second part of " + q(best.title) + "." });
+      }
+    }
+
+    // short videos against long ones
+    if (data.has.dur) {
+      const group = list => {
+        const views = sum(list, "views");
+        return { n: list.length, views, avg: list.length ? views / list.length : 0, subs: per1000(sum(list, "subs"), views) };
+      };
+      const short = group(videos.filter(v => v.dur > 0 && v.dur <= 60)), long = group(videos.filter(v => v.dur > 60));
+      facts.formats = { short, long };
+      if (short.n >= 2 && long.n >= 2 && short.avg > 0 && long.avg > 0) {
+        const ratio = short.avg / long.avg;
+        if (ratio >= 1.5) {
+          keep.push({ score: Math.min(90, ratio * 20), text: "Your videos of a minute or less get " + fmt1(ratio) + " times the views of your longer ones: " + whole(short.avg) + " views each on average, against " + whole(long.avg) + "." });
+        } else if (ratio <= 1 / 1.5) {
+          keep.push({ score: Math.min(90, 20 / ratio), text: "Your longer videos get " + fmt1(1 / ratio) + " times the views of your videos of a minute or less: " + whole(long.avg) + " views each on average, against " + whole(short.avg) + "." });
+        }
+        if (data.has.subs && short.subs > 0 && long.subs >= short.subs * 1.5) {
+          watch.push({ score: 45, text: "Your longer videos bring " + fmt1(long.subs) + " subscribers per 1,000 views, your videos of a minute or less " + fmt1(short.subs) + ". To grow subscribers, make longer videos." });
+        }
+      }
+    }
+
+    // a video people leave early
+    if (data.has.watched) {
+      const watched = v => (v.apv > 0 ? v.apv : (v.dur > 0 && v.avd > 0 ? Math.min(100, v.avd / v.dur * 100) : 0));
+      facts.watched = watched;
+      const longs = videos.filter(v => (!data.has.dur || v.dur > 60) && watched(v) > 0);
+      const views = sum(longs, "views");
+      if (longs.length >= 3 && views > 0) {
+        const avg = longs.reduce((s, v) => s + watched(v) * v.views, 0) / views;
+        let worst = null;
+        for (const v of longs) { if (share(v) >= 5 && (!worst || watched(v) < watched(worst))) worst = v; }
+        if (worst && watched(worst) < avg * 0.7) {
+          facts.early = { video: worst, rate: watched(worst), avg };
+          fix.push({ score: (1 - watched(worst) / avg) * 80, text: "People leave " + q(worst.title) + " early: they watch " + pct(watched(worst)) + "% of it, against " + pct(avg) + "% on average. Rework its first 30 seconds." });
+          todo.push({ rank: 4, text: "Open your next video with what the viewer gets, in the first sentence." });
+        }
+      }
+    }
+  } else {
+    report.thin = true;
+    report.theme = "Not enough data yet";
+    report.note = "This export has no video with views yet.";
+  }
+
+  // trend over the period, and best day of the week
+  const daily = data.daily;
+  if (daily.length >= 14) {
+    const half = Math.floor(daily.length / 2);
+    const mean = list => list.reduce((s, d) => s + d.v, 0) / list.length;
+    const first = mean(daily.slice(0, half)), second = mean(daily.slice(daily.length - half));
+    if (first > 0) {
+      const change = (second / first - 1) * 100;
+      if (change >= 15) keep.push({ score: change, text: "Views grew " + pct(change) + "% between the first and the second half of the period." });
+      if (change <= -15) watch.push({ score: -change, text: "Views fell " + pct(-change) + "% between the first and the second half of the period." });
+    }
+  }
+  let week = null;
+  if (daily.length >= 14) {
+    const sums = Array(7).fill(0), n = Array(7).fill(0);
+    for (const d of daily) {
+      const day = new Date(d.date + "T00:00:00Z").getUTCDay();
+      if (!Number.isNaN(day)) { sums[day] += d.v; n[day]++; }
+    }
+    week = [1, 2, 3, 4, 5, 6, 0].map(i => ({ day: DAYS[i], avg: n[i] ? sums[i] / n[i] : 0 }));
+    if (daily.length >= 28) {
+      const overall = daily.reduce((s, d) => s + d.v, 0) / daily.length;
+      let bestDay = -1, bestAvg = 0;
+      for (let i = 0; i < 7; i++) { if (n[i] && sums[i] / n[i] > bestAvg) { bestAvg = sums[i] / n[i]; bestDay = i; } }
+      if (bestDay >= 0 && overall > 0 && bestAvg >= overall * 1.12) {
+        facts.bestDay = DAYS[bestDay];
+        keep.push({ score: (bestAvg / overall - 1) * 100, text: DAYS[bestDay] + " is your best day: " + pct((bestAvg / overall - 1) * 100) + "% above your average day." });
+        todo.push({ rank: 6, text: "Publish your main video of the week on " + DAYS[bestDay] + "." });
+      }
+    }
+  }
+
+  // one finding of each kind first, then the strongest of what is left
+  const byScore = (a, b) => b.score - a.score;
+  fix.sort(byScore); keep.sort(byScore); watch.sort(byScore);
+  const everything = [].concat(fix.map(f => ({ kind: "fix", text: f.text })), keep.map(f => ({ kind: "keep", text: f.text })), watch.map(f => ({ kind: "watch", text: f.text })));
+  const picked = [];
+  if (fix[0]) picked.push({ kind: "fix", text: fix.shift().text });
+  if (keep[0]) picked.push({ kind: "keep", text: keep.shift().text });
+  if (watch[0]) picked.push({ kind: "watch", text: watch.shift().text });
+  const left = [].concat(fix.map(f => ({ kind: "fix", ...f })), keep.map(f => ({ kind: "keep", ...f })), watch.map(f => ({ kind: "watch", ...f }))).sort(byScore);
+  while (picked.length < 3 && left.length) { const f = left.shift(); picked.push({ kind: f.kind, text: f.text }); }
+  if (!picked.length) picked.push({ kind: "watch", text: "This export is too small for a finding yet. Publish a few more videos, then export again." });
+  report.findings = picked;
+
+  todo.sort((a, b) => a.rank - b.rank);
+  report.todo = todo.slice(0, 3).map(t => t.text);
+  if (report.todo.length < 3) report.todo.push("Export again in 30 days and compare the two reports.");
+
+  const made = buildVideoIdeas(facts, videos, report);
+  report.ideas = made.ideas;
+  report.strategist = made.strategist;
+
+  // the full report
+  const watchedOf = facts.watched || (() => 0);
+  const rows = videos.map(v => ({
+    name: v.title, id: v.id, views: v.views, share: total ? v.views / total * 100 : 0,
+    ctr: v.ctr, subs: per1000(v.subs, v.views), watched: watchedOf(v), dur: v.dur
+  }));
+  const best = key => {
+    let found = null;
+    for (const r of rows) { if (r.share >= 3 && r[key] > 0 && (!found || r[key] > found[key])) found = r; }
+    return found;
+  };
+  const dayTotal = daily.reduce((s, d) => s + d.v, 0);
+  let bestDate = null;
+  for (const d of daily) { if (!bestDate || d.v > bestDate.v) bestDate = d; }
+  const formats = facts.formats && facts.formats.short.n > 0 && facts.formats.long.n > 0 ? facts.formats : null;
+  report.full = {
+    metric: "Views",
+    findings: everything.length ? everything : report.findings,
+    todo: todo.map(t => t.text).concat(["Export again in 30 days and compare the two reports."]),
+    boards: [], pins: [], pinCount: 0,
+    videos: rows, cols: data.has, bestCtr: best("ctr"), bestSubs: best("subs"), bestWatched: best("watched"), formats,
+    daily: daily.map(d => d.v), dayTotal, dayAvg: daily.length ? dayTotal / daily.length : 0, bestDate, week
+  };
+  return report;
+}
+
+// An invented channel, in the same layout as a real export. It feeds the YouTube sample report.
+function sampleYouTube() {
+  const videos = [
+    ["Meal prep for the week in 1 hour", "Sep 6, 2026", 612, 48000, 410, 292, 610000, 6.1],
+    ["5 meal prep mistakes", "Sep 12, 2026", 48, 31000, 62, 34, 96000, 5.4],
+    ["Budget meal prep under $30", "Sep 20, 2026", 540, 22000, 264, 270, 250000, 7.2],
+    ["What I eat in a day (realistic)", "Sep 27, 2026", 480, 14000, 35, 144, 520000, 2.1],
+    ["Freezer meal prep for beginners", "Oct 4, 2026", 700, 9000, 150, 350, 98000, 7.9],
+    ["3-ingredient lunch in a minute", "Oct 10, 2026", 35, 8200, 16, 23, 30000, 4.8],
+    ["Rice cooker hack", "Oct 17, 2026", 28, 6400, 11, 21, 22000, 5.0],
+    ["My small kitchen tour", "Oct 24, 2026", 400, 3100, 9, 160, 52000, 4.2],
+    ["Meal prep containers I use", "Nov 1, 2026", 380, 2600, 14, 170, 41000, 4.6],
+    ["Grocery haul vlog", "Nov 8, 2026", 900, 1900, 4, 210, 39000, 3.4],
+    ["Sunday reset", "Nov 15, 2026", 50, 1500, 3, 32, 9000, 4.1],
+    ["Questions about batch cooking", "Nov 22, 2026", 1200, 900, 3, 330, 21000, 3.1]
+  ];
+  const hms = s => "0:" + String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  const table = ["Content,Video title,Video publish time,Duration,Views,Watch time (hours),Subscribers,Average view duration,Impressions,Impressions click-through rate (%)",
+    "Total,,,,148600,9838.4,981,0:03:58,1788000,4.92"];
+  videos.forEach((v, i) => {
+    table.push(["sample" + String(i + 1).padStart(2, "0"), '"' + v[0] + '"', '"' + v[1] + '"', v[2], v[3], (v[3] * v[5] / 3600).toFixed(1), v[4], hms(v[5]), v[6], v[7]].join(","));
+  });
+  const totals = ["Date,Views"];
+  const start = Date.UTC(2026, 8, 1);
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(start + i * 86400000);
+    const lift = [1.06, 0.95, 0.93, 0.96, 0.98, 1.0, 1.21][d.getUTCDay()];
+    totals.push(d.toISOString().slice(0, 10) + "," + Math.round((1500 + (i * 37) % 300) * lift));
+  }
+  return { table: table.join("\n"), totals: totals.join("\n") };
 }
 
 // An invented export, in the same layout as a real one. It feeds the sample report.
@@ -721,6 +1268,99 @@ const fileInput = document.getElementById("file");
 const dropMsg = document.getElementById("drop-msg");
 const sampleButton = document.getElementById("show-sample");
 
+// what changes on the page with the platform
+const PLATFORMS = {
+  pinterest: {
+    name: "Pinterest",
+    lede: "Drop in the statistics file Pinterest lets you export. You get more than analytics: your strongest theme, what holds you back, and content ideas for your niche, each with a ready-made prompt for your favourite AI.",
+    how: "To get the file: open Pinterest on a computer, go to Analytics, then Overview, and click Export.",
+    step: "In Pinterest on a computer: Analytics, Overview, Export. You get one small file. A business account is needed, and it is free.",
+    wrong: "This does not look like a Pinterest Analytics export. In Pinterest, go to Analytics, Overview, then Export, and drop that file here.",
+    thin: "File read, but it has no board table yet. The report is short.",
+    list: ["Every board ranked, with its engagement and clicks", "Your top pins with links, and your best days"],
+    adds: "every board ranked, your top pins with links and your best days"
+  },
+  youtube: {
+    name: "YouTube",
+    lede: "Drop in the statistics file YouTube Studio lets you export. You get more than analytics: your strongest theme, the videos that hold you back, and video ideas for your niche, each with a ready-made prompt for your favourite AI.",
+    how: "To get the file: open YouTube Studio on a computer, go to Insights (named Analytics on some accounts), click Advanced mode, choose your dates, then click Export current view and pick .csv. Drop the .zip you get, as it is.",
+    step: "In YouTube Studio on a computer: Insights, Advanced mode, Export current view, .csv. You get one .zip file. Drop it as it is.",
+    wrong: "This does not look like a YouTube Studio export. In YouTube Studio, go to Insights, Advanced mode, then Export current view, and drop the .zip you get.",
+    thin: "File read, but it has no video with views yet. The report is short.",
+    list: ["Every video ranked, with its click-through and subscribers", "Short videos against long ones, and your best days"],
+    adds: "every video ranked, short videos against long ones and your best days"
+  }
+};
+const startPlatform = /[?&]p=youtube\b/i.test(location.search) || /^#youtube\b/i.test(location.hash) ? "youtube" : "pinterest";
+let platform = "pinterest";
+const switchButtons = [...document.querySelectorAll(".switch button")];
+
+function setPlatform(next, keepReport) {
+  platform = next;
+  const p = PLATFORMS[next];
+  document.getElementById("eyebrow").textContent = "Get ahead of the game on " + p.name;
+  document.getElementById("where").textContent = p.name;
+  document.getElementById("lede").textContent = p.lede;
+  document.getElementById("drop-title").textContent = "Drop your " + p.name + " export here";
+  document.getElementById("how").textContent = p.how;
+  document.getElementById("step-export").textContent = p.step;
+  for (const b of switchButtons) b.setAttribute("aria-pressed", String(b.dataset.platform === next));
+  if (!keepReport) { showSample(); say(dropMsg, ""); }
+}
+
+// Opens the .csv files of a .zip (the YouTube export is one). Nothing leaves the browser.
+async function unzip(file) {
+  const buf = await file.arrayBuffer();
+  const view = new DataView(buf);
+  let end = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { end = i; break; }
+  }
+  if (end < 0) throw new Error("bad-zip");
+  const entries = view.getUint16(end + 10, true);
+  let at = view.getUint32(end + 16, true);
+  const out = [];
+  for (let k = 0; k < entries && at + 46 <= buf.byteLength; k++) {
+    if (view.getUint32(at, true) !== 0x02014b50) break;
+    const method = view.getUint16(at + 10, true);
+    const size = view.getUint32(at + 20, true);
+    const nameLen = view.getUint16(at + 28, true), extraLen = view.getUint16(at + 30, true), commentLen = view.getUint16(at + 32, true);
+    const local = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, at + 46, nameLen));
+    at += 46 + nameLen + extraLen + commentLen;
+    if (!/\.csv$/i.test(name) || size > 20000000) continue;
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    const bytes = new Uint8Array(buf, start, size);
+    let data;
+    if (method === 0) data = bytes;
+    else if (method === 8) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      data = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else continue;
+    out.push({ name, text: new TextDecoder().decode(data) });
+  }
+  return out;
+}
+
+// Works out which platform a file comes from, and builds its report.
+async function loadReport(file) {
+  const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  if (head[0] === 0x50 && head[1] === 0x4B) {
+    let files;
+    try { files = await unzip(file); } catch (error) { throw new Error("zip-unreadable"); }
+    const table = files.find(f => /(^|\/)table data\.csv$/i.test(f.name)) || files.find(f => !/chart/i.test(f.name) && looksYouTube(f.text));
+    if (!table) throw new Error("zip-without-table");
+    const totals = files.find(f => /(^|\/)totals\.csv$/i.test(f.name));
+    return analyzeYouTube(readYouTube(table.text, totals ? totals.text : ""));
+  }
+  const text = await file.text();
+  if (looksYouTube(text)) return analyzeYouTube(readYouTube(text, ""));
+  if (/^(totals|chart data)/i.test(file.name || "")) throw new Error("youtube-chart-file");
+  const report = analyze(readExport(text));
+  report.platform = "pinterest";
+  return report;
+}
+
 // counts one step of the visit (a name only, never anything from the file)
 function count(name) {
   try {
@@ -751,7 +1391,7 @@ async function sendEmail(value, type) {
     const response = await fetch(FORM_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ email: value, type })
+      body: JSON.stringify({ email: value, type, platform: current && current.platform ? current.platform : platform })
     });
     return response.ok;
   } catch (error) {
@@ -759,12 +1399,15 @@ async function sendEmail(value, type) {
   }
 }
 
-function unlockBox(isSample) {
+function unlockBox(isSample, report) {
+  const ideaCount = report.ideas ? report.ideas.length : 0;
+  const words = PLATFORMS[report.platform || "pinterest"];
+  const more = ideaCount > 1 ? (ideaCount - 1) + " more content ideas with their AI prompts" : "your content ideas with their AI prompts";
   const box = el("div", "unlock");
   if (isSample) {
     box.append(el("h3", "", "The full report goes further"));
     const list = el("ul");
-    for (const t of ["Every board ranked, with its engagement and clicks", "Your top pins, with links", "Your best days of the week", "Everything we found, and the whole action list"]) list.append(el("li", "", t));
+    for (const t of [more[0].toUpperCase() + more.slice(1), "One prompt that holds all your numbers"].concat(words.list)) list.append(el("li", "", t));
     box.append(list);
     box.append(el("p", "", FULL_FREE ? "Drop your file to get yours. Free for the first 50 people." : "Drop your file to see your short report."));
     return box;
@@ -781,7 +1424,7 @@ function unlockBox(isSample) {
   }
   box.append(el("h3", "", FULL_FREE ? "Get your full report, free" : "Want the full report?"));
   box.append(el("p", "", FULL_FREE
-    ? "Free for the first 50 people. It adds every board ranked, your top pins with links, your best days and the whole action list. It opens as soon as you leave your email."
+    ? "Free for the first 50 people. It adds " + (ideaCount ? more + ", " : "") + words.adds + ". It opens as soon as you leave your email."
     : "The 50 free full reports are gone. Leave your email and you get one message when the paid version opens."));
   const form = el("form");
   form.noValidate = true;
@@ -833,6 +1476,46 @@ function unlockBox(isSample) {
   return box;
 }
 
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (error) {}
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const done = document.execCommand("copy");
+    area.remove();
+    return done;
+  } catch (error) {
+    return false;
+  }
+}
+
+function promptBlock(text) {
+  const wrap = el("div", "prompt");
+  const copy = el("button", "no-print", "Copy the AI prompt");
+  copy.type = "button";
+  const details = el("details");
+  details.append(el("summary", "", "Read the prompt"), el("pre", "", text));
+  copy.addEventListener("click", async () => {
+    const done = await copyText(text);
+    count("prompt-copied");
+    if (!done) details.open = true;
+    copy.textContent = done ? "Copied. Paste it into your AI" : "Select the text below and copy it";
+    setTimeout(() => { copy.textContent = "Copy the AI prompt"; }, 2600);
+  });
+  wrap.append(copy, details);
+  return wrap;
+}
+
+function ideaNode(idea, tag) {
+  const node = el(tag || "div", tag ? "" : "idea-one");
+  node.append(el("p", "kind", idea.kind), el("p", "idea-title", idea.title), el("p", "idea-why", idea.why), promptBlock(idea.prompt));
+  return node;
+}
+
 function card(title, hint, wide) {
   const c = el("div", "card" + (wide ? " wide" : ""));
   c.append(el("h3", "", title));
@@ -874,6 +1557,17 @@ function renderFull(report) {
   fullSection.append(head);
   const grid = el("div", "full-grid");
 
+  if (report.ideas && report.ideas.length) {
+    const c = card("What to create next", "Each idea comes with a prompt that already holds your numbers. Paste it into the AI you use.", true);
+    const list = el("ul", "ideas");
+    for (const idea of report.ideas) list.append(ideaNode(idea, "li"));
+    c.append(list);
+    grid.append(c);
+    const all = card("One prompt with all your numbers", "For a longer conversation: it turns your AI into a strategist that knows your account.", true);
+    all.append(promptBlock(report.strategist));
+    grid.append(all);
+  }
+
   if (f.boards.length) {
     const c = card("Every board, ranked", "Highlighted: the best rate among boards that bring at least 3% of your impressions. Greyed: boards under 3%.", true);
     const wrap = el("div", "scroll");
@@ -895,6 +1589,72 @@ function renderFull(report) {
         td.append(el("span", "", shown));
         tr.append(td);
       }
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    wrap.append(table);
+    c.append(wrap);
+    grid.append(c);
+  }
+
+  if (f.videos && f.videos.length) {
+    const c = card("Every video, ranked", "Highlighted: the best rate among videos that bring at least 3% of your views.", true);
+    const wrap = el("div", "scroll");
+    const table = el("table");
+    const cols = [["Video", null], ["Views", v => whole(v.views)], ["Share", v => pct(v.share) + "%"]];
+    if (f.cols.ctr) cols.push(["Click-through", v => (v.ctr > 0 ? pct(v.ctr) + "%" : "\u2013"), f.bestCtr]);
+    if (f.cols.subs) cols.push(["Subscribers per 1,000 views", v => fmt1(v.subs), f.bestSubs]);
+    if (f.cols.watched) cols.push(["Watched", v => (v.watched > 0 ? pct(v.watched) + "%" : "\u2013"), f.bestWatched]);
+    if (f.cols.dur) cols.push(["Length", v => (v.dur > 0 ? mmss(v.dur) : "\u2013")]);
+    const headRow = el("tr");
+    for (const [h] of cols) {
+      const th = el("th", "", h);
+      th.scope = "col";
+      headRow.append(th);
+    }
+    const thead = el("thead");
+    thead.append(headRow);
+    const tbody = el("tbody");
+    for (const v of f.videos.slice(0, 50)) {
+      const tr = el("tr");
+      const first = el("td");
+      if (/^[\w-]{11}$/.test(v.id)) {
+        const a = el("a", "", v.name);
+        a.href = "https://www.youtube.com/watch?v=" + v.id; a.target = "_blank"; a.rel = "noopener";
+        first.append(a);
+      } else first.textContent = v.name;
+      tr.append(first);
+      for (const [, shown, top] of cols.slice(1)) {
+        const td = el("td", top && top === v ? "best" : "");
+        td.append(el("span", "", shown(v)));
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    wrap.append(table);
+    c.append(wrap);
+    if (f.videos.length > 50) c.append(el("p", "hint", "And " + (f.videos.length - 50) + " more in your file."));
+    grid.append(c);
+  }
+
+  if (f.formats) {
+    const c = card("Short videos against long ones", "Short means a minute or less.", true);
+    const wrap = el("div", "scroll");
+    const table = el("table");
+    const headRow = el("tr");
+    for (const h of ["Kind", "Videos", "Views", "Views per video"].concat(f.cols.subs ? ["Subscribers per 1,000 views"] : [])) {
+      const th = el("th", "", h);
+      th.scope = "col";
+      headRow.append(th);
+    }
+    const thead = el("thead");
+    thead.append(headRow);
+    const tbody = el("tbody");
+    for (const [name, g] of [["A minute or less", f.formats.short], ["Longer", f.formats.long]]) {
+      const tr = el("tr");
+      tr.append(el("td", "", name), el("td", "", String(g.n)), el("td", "", whole(g.views)), el("td", "", whole(g.avg)));
+      if (f.cols.subs) tr.append(el("td", "", fmt1(g.subs)));
       tbody.append(tr);
     }
     table.append(thead, tbody);
@@ -979,15 +1739,16 @@ function render(report, isSample) {
   head.append(el("span", "sample-tag", isSample ? "Sample, invented account" : "Your file"));
   sheet.append(head);
 
-  sheet.append(el("p", "label", report.range ? "Your strongest theme, " + report.range.replace(/\s*-\s*(?=\d{4})/, " to ") : "Your strongest theme"));
-  const theme = el("p", "niche");
+  const themeLabel = report.themeLabel || "Your strongest theme";
+  sheet.append(el("p", "label", report.range ? themeLabel + ", " + report.range.replace(/\s*-\s*(?=\d{4})/, " to ") : themeLabel));
+  const theme = el("p", report.theme.length > 18 ? "niche long" : "niche");
   theme.append(el("mark", "", report.theme));
   sheet.append(theme);
   sheet.append(el("p", "niche-note", report.note));
 
   if (report.bars.length) {
-    sheet.append(el("p", "label", "Impressions by board"));
-    const bars = el("ul", "bars");
+    sheet.append(el("p", "label", report.barsLabel || "Impressions by board"));
+    const bars = el("ul", report.platform === "youtube" ? "bars stack" : "bars");
     for (const b of report.bars) {
       const li = el("li", b.rest ? "rest" : "");
       const name = el("span", "name", b.name);
@@ -1017,17 +1778,24 @@ function render(report, isSample) {
   const todo = el("ul", "todo");
   for (const t of report.todo) todo.append(el("li", "", t));
   sheet.append(todo);
-  sheet.append(unlockBox(isSample));
+  if (report.ideas && report.ideas.length) {
+    sheet.append(el("p", "label", "Create next"));
+    sheet.append(ideaNode(report.ideas[0]));
+  }
+  sheet.append(unlockBox(isSample, report));
 
   sheet.append(el("p", "sheet-foot", isSample
     ? "Every number on this sheet is invented to show the layout. Drop in your own file to see yours."
-    : "Worked out from your top boards and top pins, inside your browser. Pinterest's export has no pin titles, so the advice is by board."));
+    : report.foot || "Worked out from your top boards and top pins, inside your browser. Pinterest's export has no pin titles, so the advice is by board."));
 }
 
 function showSample() {
   current = null;
   fullSection.hidden = true;
-  render(analyze(readExport(sampleExport())), true);
+  if (platform === "youtube") {
+    const sample = sampleYouTube();
+    render(analyzeYouTube(readYouTube(sample.table, sample.totals)), true);
+  } else render(analyze(readExport(sampleExport())), true);
   sampleButton.hidden = true;
 }
 
@@ -1039,22 +1807,27 @@ function say(node, text, kind) {
 async function readFile(file) {
   if (!file) return;
   try {
-    const text = await file.text();
-    const report = analyze(readExport(text));
+    const report = await loadReport(file);
+    if (report.platform !== platform) setPlatform(report.platform, true);
     current = report;
     failures = 0;
-    count("file-dropped");
+    count(report.platform === "youtube" ? "youtube-file-dropped" : "file-dropped");
     render(report, false);
     if (unlocked && FULL_FREE) renderFull(report); else fullSection.hidden = true;
     sampleButton.hidden = false;
     say(dropMsg, report.thin
-      ? "File read, but it has no board table yet. The report is short."
+      ? PLATFORMS[platform].thin
       : unlocked && FULL_FREE ? "Your report is ready, with the full one under it."
       : "Your short report is ready. The full one is one step away, at the foot of the report.", "ok");
     if (window.matchMedia("(max-width: 900px)").matches) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
     count("file-not-recognised");
-    say(dropMsg, "This does not look like a Pinterest Analytics export. In Pinterest, go to Analytics, Overview, then Export, and drop that file here.", "err");
+    const why = error && error.message;
+    say(dropMsg,
+      why === "youtube-chart-file" ? "This is one of the three files in YouTube's .zip, but not the one with your videos. Drop the .zip as it is, or the file named Table data.csv."
+      : why === "zip-unreadable" ? "This .zip could not be opened here. Unzip it on your computer and drop the file named Table data.csv."
+      : why === "zip-without-table" ? "This .zip has no file named Table data.csv. In YouTube Studio, go to Insights, Advanced mode, then Export current view, and drop the .zip you get."
+      : PLATFORMS[platform].wrong, "err");
   }
 }
 
@@ -1071,14 +1844,22 @@ drop.addEventListener("drop", event => readFile(event.dataTransfer.files[0]));
 window.addEventListener("dragover", event => event.preventDefault());
 window.addEventListener("drop", event => event.preventDefault());
 
-showSample();
+for (const b of switchButtons) {
+  b.addEventListener("click", () => {
+    if (b.dataset.platform === platform) return;
+    setPlatform(b.dataset.platform);
+    count("switch-" + platform);
+    try { history.replaceState(null, "", location.pathname + location.search + (platform === "youtube" ? "#youtube" : "")); } catch (error) {}
+  });
+}
+setPlatform(startPlatform);
 
 // Visit counter (GoatCounter: no cookies, no IP address kept, nothing about the file).
 // Put the site code here to switch it on. While it is empty, nothing is counted.
 const COUNTER_CODE = "aurl";
 const arrivedFrom = new URLSearchParams(location.search).get("utm_source") || "";
 if (COUNTER_CODE) {
-  window.goatcounter = { path: location.pathname, referrer: arrivedFrom || document.referrer };
+  window.goatcounter = { path: location.pathname + (startPlatform === "youtube" ? "youtube" : ""), referrer: arrivedFrom || document.referrer };
   const counter = document.createElement("script");
   counter.async = true;
   counter.src = "https://gc.zgo.at/count.js";
