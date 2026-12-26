@@ -873,7 +873,20 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
 .gate-title { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); animation: rise .7s cubic-bezier(.2, .9, .2, 1) .08s both; }
 .gate .unlock button, .gate .unlock .button { animation: none; }
 .more .button { font-size: 18px; padding: 16px 28px; }
-@media (max-width: 900px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento > div:last-child { grid-column: 1 / -1; }
+}
+.roadmap { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.roadmap > li { border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+.roadmap .when { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.roadmap h4 { font-family: var(--display); font-size: 18px; font-weight: 700; line-height: 1.2; margin: 8px 0 0; overflow-wrap: anywhere; }
+.roadmap .todo { margin-top: 14px; font-size: 14.5px; }
+.roadmap .none { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); }
+.card .watch { margin: 16px 0 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.card .watch + .hint { margin-top: 18px; }
+@media (max-width: 900px) { .roadmap { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .bento { gap: 10px; } .bento > div { padding: 20px 16px; } .bento h3 { font-size: 16.5px; } }
 
 /* how many free full reports are left */
@@ -1007,6 +1020,11 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
           <span class="big" aria-hidden="true">AI</span>
           <h3 data-t="bento.prompt.h">A prompt for each idea</h3>
           <p data-t="bento.prompt.p">It already holds your numbers. Paste it into ChatGPT, Gemini or any other AI.</p>
+        </div>
+        <div>
+          <span class="big" aria-hidden="true">12</span>
+          <h3 data-t="bento.roadmap.h">A 12-week roadmap</h3>
+          <p data-t="bento.roadmap.p">Three steps built from your own numbers: what to fix first, what to do more of, what to try next.</p>
         </div>
         <div>
           <span class="big" aria-hidden="true">&#8644;</span>
@@ -1365,7 +1383,7 @@ function buildIdeas(facts, boards, report) {
   }
 
   const strategist = context + "\n\n" + T("Act as my Pinterest strategist. First ask me three questions: my goal, my audience, and how much time I have each week. Then give me a 30-day content plan built on the numbers above: what to post, on which board, on which day, and which pins should be videos.") + "\n\n" + rules;
-  return { ideas, strategist };
+  return { ideas, strategist, context, rules };
 }
 
 function analyze(data) {
@@ -1540,6 +1558,7 @@ function analyze(data) {
   const made = buildIdeas(facts, boards, report);
   report.ideas = made.ideas;
   report.strategist = made.strategist;
+  report.context = made.context; report.rules = made.rules;
 
   // the full report: the same analysis with nothing left out
   const rows = boards.map(b => ({
@@ -1894,7 +1913,7 @@ function buildVideoIdeas(facts, videos, report) {
     calendar);
 
   const strategist = context + "\n\n" + T("Act as my YouTube strategist. First ask me three questions: my goal, my audience, and how much time I have each week. Then give me a 30-day content plan built on the numbers above: which videos to make, in which order, which ones should be short, and what each title and thumbnail should be.") + "\n\n" + rules;
-  return { ideas, strategist };
+  return { ideas, strategist, context, rules };
 }
 
 function analyzeYouTube(data) {
@@ -2120,6 +2139,7 @@ function analyzeYouTube(data) {
   const made = buildVideoIdeas(facts, videos, report);
   report.ideas = made.ideas;
   report.strategist = made.strategist;
+  report.context = made.context; report.rules = made.rules;
 
   // the full report
   const watchedOf = facts.watched || (() => 0);
@@ -3351,6 +3371,87 @@ function dayChart(days, name) {
 // ---- since last time: a few totals of each report stay in this browser, to compare with the next one ----
 const COUNTS = new Set(["imp", "views", "hours", "subs", "fresh", "typical"]);
 const SKIPPED = new Set(["half", "week", "weekday"]);
+// The 12-week roadmap: what to fix first, what to do more of, what to try next.
+// Every line comes from the report itself: the checks not passed, the action list, the content ideas.
+function roadmapOf(report) {
+  const f = report.full, board = report.board;
+  if (!f || report.thin) return null;
+  const fixes = board ? board.checks.filter(c => !c.pass).slice(0, 3).map(c => ({ title: c.name, text: c.text })) : [];
+  // A line about a board or video that a fix already names would say the same thing twice.
+  const marks = quote("\u0001").split("\u0001");
+  const named = text => {
+    const out = [];
+    if (!marks[0] || !marks[1]) return out;
+    for (let at = text.indexOf(marks[0]); at >= 0; at = text.indexOf(marks[0], at + 1)) {
+      const end = text.indexOf(marks[1], at + marks[0].length);
+      if (end > at) out.push(text.slice(at, end + marks[1].length));
+    }
+    return out;
+  };
+  const fixed = text => named(text).some(name => fixes.some(fix => fix.text.includes(name)));
+  const plain = text => text.replace(/[.\u3002\s]+$/, "");
+  const all = f.todo.slice(0, -1);
+  const actions = all.filter(text => !fixed(text)).slice(0, 4).map(text => ({ text }));
+  // ideas that repeat an action are left out; ideas about something new come first
+  const titles = (report.ideas || []).map(i => i.title).filter(title => !all.some(a => plain(a) === plain(title)));
+  const ideas = titles.filter(t => !fixed(t)).concat(titles.filter(fixed)).slice(0, 3).map(text => ({ text }));
+  if (!actions.length && !ideas.length) return null;
+  // nothing to fix: the strongest action opens the plan instead
+  const note = fixes.length ? "" : T("Every check passes, so nothing holds you back.");
+  if (!fixes.length && actions.length > 1) fixes.push(actions.shift());
+  const steps = [
+    { when: T("Weeks 1 to 2"), goal: note ? T("Build on your best result") : T("Fix what holds you back"), items: fixes, note },
+    { when: T("Weeks 3 to 6"), goal: T("Do more of what works"), items: actions },
+    { when: T("Weeks 7 to 12"), goal: T("Try something new, then measure"), items: ideas.concat([{ text: f.todo[f.todo.length - 1] }]) }
+  ].filter(step => step.items.length || step.note);
+  const watch = f.daily && f.daily.length && f.dayAvg
+    ? T("Number to watch: {metric} per day. Your average today is {n}.", { metric: T(f.metric).toLowerCase(), n: whole(f.dayAvg) }) : "";
+  let prompt = "";
+  if (report.context) {
+    const lines = [T("Here is my 12-week roadmap:")];
+    for (const step of steps) {
+      lines.push(step.when + ": " + step.goal);
+      if (step.note) lines.push("- " + step.note);
+      for (const item of step.items) lines.push("- " + (item.title ? item.title + ": " : "") + item.text);
+    }
+    prompt = report.context + "\n\n" + lines.join("\n") + "\n\n"
+      + T("Turn it into a week-by-week calendar. For each week: what to make, what to publish and on which day, and which number to check. Ask me first how many hours a week I have, and keep it realistic for one person.")
+      + "\n\n" + report.rules;
+  }
+  return { steps, watch, prompt };
+}
+
+function roadmapCard(report) {
+  const map = roadmapOf(report);
+  if (!map) return null;
+  const c = card(T("Your growth roadmap"), T("Three steps for the next 12 weeks, built from your own numbers. It is a plan to follow, not a promise of results."), true);
+  const row = el("ol", "roadmap");
+  for (const step of map.steps) {
+    const li = el("li");
+    li.append(el("span", "when", step.when), el("h4", "", step.goal));
+    if (step.note) li.append(el("p", "none", step.note));
+    if (step.items.length) {
+      const list = el("ul", "todo");
+      for (const item of step.items) {
+        const line = el("li"), body = el("span");
+        if (item.title) body.append(el("b", "", item.title), " ");
+        body.append(item.text);
+        line.append(body);
+        list.append(line);
+      }
+      li.append(list);
+    }
+    row.append(li);
+  }
+  c.append(row);
+  if (map.watch) c.append(el("p", "watch", map.watch));
+  if (map.prompt) {
+    c.append(el("p", "hint", T("Want it week by week? This prompt turns the roadmap into a calendar in the AI you use.")));
+    c.append(promptBlock(map.prompt));
+  }
+  return c;
+}
+
 function snapshot(report) {
   const b = report.board;
   if (!b || !report.range) return null;
@@ -3447,6 +3548,7 @@ function renderFull(report) {
     grid.append(c);
   }
   if (report.before) { const c = compareCard(report, report.before); if (c) grid.append(c); }
+  { const c = roadmapCard(report); if (c) grid.append(c); }
   if (board && board.tiles.length) {
     const c = card(T("Every number, explained"), T("Worked out from your export only. The rates compare your own boards or videos with each other, not with other accounts."), true);
     c.append(tileGrid(board));

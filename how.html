@@ -873,7 +873,20 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
 .gate-title { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); animation: rise .7s cubic-bezier(.2, .9, .2, 1) .08s both; }
 .gate .unlock button, .gate .unlock .button { animation: none; }
 .more .button { font-size: 18px; padding: 16px 28px; }
-@media (max-width: 900px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento > div:last-child { grid-column: 1 / -1; }
+}
+.roadmap { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.roadmap > li { border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+.roadmap .when { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.roadmap h4 { font-family: var(--display); font-size: 18px; font-weight: 700; line-height: 1.2; margin: 8px 0 0; overflow-wrap: anywhere; }
+.roadmap .todo { margin-top: 14px; font-size: 14.5px; }
+.roadmap .none { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); }
+.card .watch { margin: 16px 0 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.card .watch + .hint { margin-top: 18px; }
+@media (max-width: 900px) { .roadmap { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .bento { gap: 10px; } .bento > div { padding: 20px 16px; } .bento h3 { font-size: 16.5px; } }
 
 /* how many free full reports are left */
