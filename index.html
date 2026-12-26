@@ -231,6 +231,12 @@ form .fine, form .msg { margin-top: 12px; }
 .unlock button { padding: 12px 18px; }
 .unlock .fine { font-size: 13px; margin-top: 10px; }
 .unlock .msg { margin-top: 8px; }
+.unlock .pay { margin-top: 14px; }
+.unlock .pay .button { display: inline-block; }
+.paid-note { margin-top: 22px; padding: 16px 18px; border: 2px solid var(--good); border-radius: 10px; background: color-mix(in srgb, var(--good) 8%, var(--sheet)); }
+.paid-note strong { display: block; font-size: 19px; }
+.paid-note p { font-size: 15px; line-height: 1.4; margin-top: 6px; }
+.paid-note button { margin-top: 10px; padding: 10px 16px; font-size: 15px; }
 
 /* content ideas and their prompts */
 .kind { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
@@ -343,7 +349,8 @@ a { color: var(--accent); }
         <p class="eyebrow" id="eyebrow">Get ahead of the game on Pinterest</p>
         <h1>Find out what to <mark>post next</mark> on <span id="where">Pinterest</span>.</h1>
         <p class="lede" id="lede">Drop in the statistics file Pinterest lets you export. You get more than analytics: your strongest theme, what holds you back, and content ideas for your niche, each with a ready-made prompt for your favourite AI.</p>
-        <p class="lede">The short report is free and asks for nothing. The full report is free for the first 50 people. Your file is read in your browser and is never uploaded.</p>
+        <p class="lede" id="offer-lede">The short report is free and asks for nothing. The full report is free for the first 50 people. Your file is read in your browser and is never uploaded.</p>
+        <div class="paid-note" id="paid-note" hidden></div>
 
         <div class="drop" id="drop">
           <strong id="drop-title">Drop your Pinterest export here</strong>
@@ -418,15 +425,15 @@ a { color: var(--accent); }
         </div>
         <div>
           <dt>Is it really free?</dt>
-          <dd>The short report is free. The full report is free for the first 50 people who ask for it. After that it is planned at $12, paid once, with no monthly fee.</dd>
+          <dd id="faq-free">The short report is free. The full report is free for the first 50 people who ask for it. After that it is planned at $12, paid once, with no monthly fee.</dd>
         </div>
         <div>
           <dt>What does the full report add?</dt>
           <dd>The rest of your content ideas with their AI prompts, one prompt that holds all your numbers, every board or video ranked with its rates, and your best days of the week. You can print it or save it as a PDF.</dd>
         </div>
         <div>
-          <dt>Why do you ask for my email?</dt>
-          <dd>Only for the full report. We may write to you once to ask what you thought of it, and once when a new version opens. There is no newsletter, and you can <a href="privacy.html#remove">have it removed</a>.</dd>
+          <dt id="faq-email-q">Why do you ask for my email?</dt>
+          <dd id="faq-email">Only for the full report. We may write to you once to ask what you thought of it, and once when a new version opens. There is no newsletter, and you can <a href="privacy.html#remove">have it removed</a>.</dd>
         </div>
         <div>
           <dt>Do you run an AI on my numbers?</dt>
@@ -444,14 +451,14 @@ a { color: var(--accent); }
     </section>
 
     <section class="block more">
-      <h2>The full report is free for the first 50 people.</h2>
-      <p class="intro">Drop your file, leave your email under the short report, and the full one opens at once, with all your content ideas and their AI prompts. After the first 50, it is planned at $12, paid once.</p>
+      <h2 id="more-title">The full report is free for the first 50 people.</h2>
+      <p class="intro" id="more-intro">Drop your file, leave your email under the short report, and the full one opens at once, with all your content ideas and their AI prompts. After the first 50, it is planned at $12, paid once.</p>
       <p class="intro"><a class="button" href="#drop">Drop my file</a></p>
     </section>
   </main>
 
   <footer>
-    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest, YouTube or Google. <a href="privacy.html">Privacy and email removal</a>
+    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest, YouTube or Google. <a href="privacy.html">Privacy and email removal</a><span id="terms-link" hidden> <a href="terms.html">Terms, refunds and legal notice</a></span>
   </footer>
 </div>
 
@@ -491,29 +498,149 @@ function boardName(url) {
   return words ? words[0].toUpperCase() + words.slice(1) : "Unnamed board";
 }
 
+// ---- reading a file whatever the language of the account that exported it ----
+// Nothing below relies on the words in the file. Rows and columns are recognised by what
+// they hold: a date, a link, a video id, a count, a rate.
+
+// Digits of any script become 0-9.
+function plainDigits(s) {
+  return String(s == null ? "" : s).replace(/[^\x00-\x7F]/gu, c => {
+    if (!/\p{Nd}/u.test(c)) return c;
+    let zero = c.codePointAt(0);
+    for (let k = 0; k < 9 && /\p{Nd}/u.test(String.fromCodePoint(zero - 1)); k++) zero--;
+    return String(c.codePointAt(0) - zero);
+  });
+}
+
+// Comma, semicolon or tab: the one the lines of the file are cut with.
+function delimiterOf(text) {
+  const lines = String(text).split(/\r?\n/).filter(l => l.trim()).slice(0, 60);
+  if (!lines.length) return ",";
+  const withIt = d => lines.filter(l => l.replace(/"[^"]*"/g, "").includes(d)).length;
+  const tab = withIt("\t"), semi = withIt(";"), comma = withIt(",");
+  if (tab >= lines.length * 0.6 && tab >= semi) return "\t";
+  if (semi >= lines.length * 0.6 && semi >= comma) return ";";
+  return ",";
+}
+
+// How one column writes its numbers ("1,234.5", "1.234,5", "1 234,5"), settled on the whole column.
+// rate = the column holds rates or hours (written with decimals) rather than counts.
+function numberReader(values, rate) {
+  const clean = v => plainDigits(v).replace(/[\s\u00A0\u202F\u2009'\u2019%]/g, "").replace(/\u2212/g, "-").replace(/[^\d.,-]/g, "");
+  let point = "";
+  for (const raw of values) {
+    const v = clean(raw);
+    const c = v.lastIndexOf(","), d = v.lastIndexOf(".");
+    if (c >= 0 && d >= 0) { point = c > d ? "," : "."; break; }
+    const sep = c >= 0 ? "," : d >= 0 ? "." : "";
+    if (!sep) continue;
+    const parts = v.split(sep);
+    if (parts.length !== 2) continue;                       // 1.234.567: thousands
+    const whole = parts[0].replace("-", "");
+    if (parts[1].length !== 3 || whole.length > 3 || /^0*$/.test(whole)) { point = sep; break; }
+  }
+  return raw => {
+    let v = clean(raw);
+    if (!v) return 0;
+    let p = point;
+    if (!p) {
+      const c = v.lastIndexOf(","), d = v.lastIndexOf(".");
+      if (c >= 0 && d >= 0) p = c > d ? "," : ".";
+      else if (rate) p = c >= 0 ? "," : ".";
+    }
+    if (!p) v = v.replace(/[.,]/g, "");
+    else {
+      v = v.split(p === "," ? "." : ",").join("");
+      v = v.split(p).length > 2 ? v.split(p).join("") : v.replace(p, ".");
+    }
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+}
+
+const DATE_CELL = /^(\d{1,4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,4})\s*\.?$/;
+function isDateCell(v) { return DATE_CELL.test(plainDigits(v).trim()); }
+
+// Reads a column of dates: 2026-12-19, 19/12/2026, 12/19/26, 19.12.2026, or English words.
+// Day-first or month-first is settled on the whole column.
+function dateReader(values) {
+  const cut = v => {
+    const m = DATE_CELL.exec(plainDigits(v).trim());
+    return m ? { a: m[1], b: m[2], c: m[3] } : null;
+  };
+  const iso = (y, m, d) => {
+    y = Number(y); m = Number(m); d = Number(d);
+    if (y < 100) y += 2000;
+    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return "";
+    return String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  };
+  const build = (p, dayFirst) => (p.a.length === 4 ? iso(p.a, p.b, p.c) : dayFirst ? iso(p.c, p.b, p.a) : iso(p.c, p.a, p.b));
+  const parts = values.map(cut).filter(p => p && p.a.length !== 4);
+  let dayFirst = true;
+  if (parts.length) {
+    const bigFirst = parts.some(p => Number(p.a) > 12), bigSecond = parts.some(p => Number(p.b) > 12);
+    if (bigSecond && !bigFirst) dayFirst = false;
+    else if (!bigFirst && !bigSecond) {
+      // nothing above 12: daily rows follow each other, so keep the reading where they do
+      const steps = flag => {
+        let n = 0;
+        for (let i = 1; i < parts.length; i++) {
+          const x = Date.parse(build(parts[i - 1], flag) + "T00:00:00Z"), y = Date.parse(build(parts[i], flag) + "T00:00:00Z");
+          if (Math.abs(y - x) === 86400000) n++;
+        }
+        return n;
+      };
+      if (steps(false) > steps(true)) dayFirst = false;
+    }
+  }
+  return v => {
+    const p = cut(v);
+    if (p) return build(p, dayFirst);
+    const text = String(v == null ? "" : v).trim();
+    if (/\d{4}/.test(text) && /[A-Za-z]/.test(text)) {
+      const stamp = Date.parse(text + " UTC");
+      if (!Number.isNaN(stamp)) return new Date(stamp).toISOString().slice(0, 10);
+    }
+    return "";
+  };
+}
+
 // Reads a Pinterest Analytics "Export" file. Rows are recognised by their shape
-// (a date, a board link, a pin link), not by their header names, so a file exported
-// from a non-English Pinterest still reads.
+// (a date, a board link, a pin link), never by their header names.
 function readExport(text) {
   text = String(text).replace(/^\uFEFF/, "");
-  const semi = (text.match(/^\d{4}-\d{2}-\d{2};/gm) || []).length;
-  const comma = (text.match(/^\d{4}-\d{2}-\d{2},/gm) || []).length;
-  const rows = parseCSV(text, semi > comma ? ";" : ",");
+  const rows = parseCSV(text, delimiterOf(text));
   const data = { range: "", metric: "Impressions", daily: [], boards: [], pins: [] };
+  const dayRows = [], boardRows = [], pinRows = [];
   let previous = "";
   for (const r of rows) {
     const a = (r[0] || "").trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(a) && r.length >= 2) {
-      if (!data.daily.length && previous && !/^\d/.test(previous.first) && previous.second) data.metric = previous.second;
-      data.daily.push({ date: a, v: num(r[1]) });
+    if (isDateCell(a) && r.length >= 2) {
+      if (!dayRows.length && previous && !/^\d/.test(previous.first) && previous.second) data.metric = previous.second;
+      dayRows.push(r);
     } else if (/^\d{4}-\d{2}-\d{2}\s*-\s*\d{4}-\d{2}-\d{2}$/.test(a)) {
       if (!data.range) data.range = a;
     } else if (/^https?:\/\/[^/]*pinterest\.[^/]+\/pin\//i.test(a)) {
-      data.pins.push({ url: a, source: (r[2] || "").trim(), v: num(r[r.length - 1]) });
+      pinRows.push(r);
     } else if (/^https?:\/\/[^/]*pinterest\.[^/]+\/[^/]+\/[^/]+/i.test(a) && r.length >= 6) {
-      data.boards.push({ url: a, name: boardName(a), imp: num(r[1]), eng: num(r[2]), clicks: num(r[3]), out: num(r[4]), saves: num(r[5]) });
+      boardRows.push(r);
     }
     if (a) previous = { first: a, second: (r[1] || "").trim() };
+  }
+  if (dayRows.length) {
+    const day = dateReader(dayRows.map(r => r[0])), n = numberReader(dayRows.map(r => r[1]), false);
+    for (const r of dayRows) { const date = day(r[0]); if (date) data.daily.push({ date, v: n(r[1]) }); }
+  }
+  if (boardRows.length) {
+    const n = [1, 2, 3, 4, 5].map(i => numberReader(boardRows.map(r => r[i]), false));
+    for (const r of boardRows) {
+      const url = r[0].trim();
+      data.boards.push({ url, name: boardName(url), imp: n[0](r[1]), eng: n[1](r[2]), clicks: n[2](r[3]), out: n[3](r[4]), saves: n[4](r[5]) });
+    }
+  }
+  if (pinRows.length) {
+    const n = numberReader(pinRows.map(r => r[r.length - 1]), false);
+    for (const r of pinRows) data.pins.push({ url: r[0].trim(), source: (r[2] || "").trim(), v: n(r[r.length - 1]) });
   }
   if (!data.daily.length && !data.boards.length && !data.pins.length) {
     throw new Error("not-an-export");
@@ -622,7 +749,7 @@ function analyze(data) {
     // strongest theme: a word shared by several boards, or else the top board
     const weight = new Map(), count = new Map();
     for (const b of boards) {
-      const words = new Set(b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP.has(w)));
+      const words = new Set(b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 3 && !STOP.has(w)));
       for (const w of words) {
         weight.set(w, (weight.get(w) || 0) + b.imp);
         count.set(w, (count.get(w) || 0) + 1);
@@ -828,70 +955,213 @@ function secs(s) {
   return num(s);
 }
 
-function youtubeColumns(header) {
+// YouTube Studio writes the column names in the language of the account. The names below are
+// hints for the languages we know; every column they do not settle is recognised by its values.
+const YT_NAMES = {
+  id: ["content", "contenu", "contenido", "inhalt", "inhalte", "conteudo", "contenuto", "contenuti", "video", "video id"],
+  title: ["title", "titre", "titulo", "titel", "titolo", "tytul", "baslik", "judul", "название", "タイトル", "제목", "标题", "標題"],
+  published: ["publish", "publication", "publicacion", "publicacao", "veroffentlich", "pubblicazione", "publicatie", "публикац", "公開", "게시", "发布", "發布"],
+  dur: ["duration", "duree", "duracion", "dauer", "duracao", "durata", "duur", "sure", "durasi", "длительность", "長さ", "길이", "时长", "時間長度"],
+  views: ["views", "vues", "visualizaciones", "vistas", "aufrufe", "visualizacoes", "visualizzazioni", "weergaven", "wyswietlenia", "goruntuleme", "penayangan", "просмотры", "視聴回数", "조회수", "观看次数", "觀看次數"],
+  watch: ["watch time", "duree de visionnage", "tiempo de visualizacion", "tiempo de reproduccion", "wiedergabezeit", "tempo de exibicao", "tempo de visualizacao", "tempo di visualizzazione", "kijktijd", "czas ogladania", "izlenme suresi", "waktu tonton", "время просмотра", "総再生時間", "시청 시간", "观看时长", "觀看時間"],
+  subs: ["subscribers", "abonnes", "suscriptores", "abonnenten", "inscritos", "subscritores", "iscritti", "abonnees", "subskrybenci", "aboneler", "subscriber", "подписчики", "チャンネル登録者", "구독자", "订阅人数", "訂閱人數"],
+  imp: ["impressions", "impresiones", "impressionen", "impressoes", "impressioni", "vertoningen", "gosterimler", "tayangan", "показы", "インプレッション数", "노출수", "展示次数", "曝光次數"],
+  ctr: ["click-through", "taux de clics", "porcentaje de clics", "klickrate", "taxa de cliques", "percentuale di clic", "klikfrequentie", "tiklama orani", "rasio klik", "ctr", "クリック率", "클릭률", "点击率", "點閱率"],
+  avd: ["average view duration", "duree moyenne de visionnage", "duracion media de las visualizaciones", "durchschnittliche wiedergabedauer", "duracao media da visualizacao", "durata di visualizzazione media", "平均視聴時間", "평균 시청 지속 시간", "平均观看时长"],
+  apv: ["average percentage viewed", "pourcentage moyen de visionnage", "porcentaje medio visto", "durchschnittlich wiedergegeben", "percentagem media visualizada", "percentuale media visualizzata", "平均再生率", "평균 조회율", "平均观看百分比"],
+  date: ["date", "fecha", "datum", "data", "tarih", "tanggal", "дата", "日付", "날짜", "日期"]
+};
+
+function youtubeColumns(header, rows) {
   const col = {};
-  (header || []).forEach((h, i) => {
-    const k = String(h).replace(/^\uFEFF/, "").trim().toLowerCase();
-    const set = name => { if (!(name in col)) col[name] = i; };
-    if (k === "content" || k === "video" || k === "video id") set("id");
-    else if (k.includes("title")) set("title");
-    else if (k.includes("publish")) set("published");
-    else if (k === "duration") set("dur");
-    else if (k === "views") set("views");
-    else if (k.startsWith("watch time")) set("watch");
-    else if (k === "subscribers") set("subs");
-    else if (k === "impressions") set("imp");
-    else if (k.includes("click-through")) set("ctr");
-    else if (k === "average view duration") set("avd");
-    else if (k.startsWith("average percentage viewed")) set("apv");
-    else if (k === "date") set("date");
+  const used = new Set();
+  const guessed = [];
+  const set = (name, i, guess) => {
+    if (name in col || used.has(i)) return false;
+    col[name] = i; used.add(i);
+    if (guess) guessed.push(name);
+    return true;
+  };
+  const plain = h => String(h == null ? "" : h).replace(/^\uFEFF/, "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const heads = (header || []).map(plain);
+  const width = heads.length;
+  const is = (k, name) => YT_NAMES[name].includes(k);
+  const has = (k, name) => YT_NAMES[name].some(w => k.includes(w));
+  const starts = (k, name) => YT_NAMES[name].some(w => k.startsWith(w));
+  heads.forEach((k, i) => {
+    if (!k) return;
+    if (is(k, "id")) set("id", i);
+    else if (is(k, "date")) set("date", i);
+    else if (is(k, "dur")) set("dur", i);
+    else if (is(k, "views")) set("views", i);
+    else if (is(k, "subs")) set("subs", i);
+    else if (has(k, "avd")) set("avd", i);
+    else if (has(k, "apv")) set("apv", i);
+    else if (has(k, "ctr")) set("ctr", i);
+    else if (starts(k, "watch")) set("watch", i);
+    else if (starts(k, "imp")) set("imp", i);
+    else if (has(k, "published")) set("published", i);
+    else if (has(k, "title")) set("title", i);
   });
+
+  // everything the names did not settle is read from the values
+  const body = (rows || []).filter(r => r && r.some(c => String(c).trim() !== ""));
+  if (body.length) {
+    const cell = (r, i) => plainDigits(r[i]).trim();
+    const column = i => body.map(r => cell(r, i)).filter(Boolean);
+    const most = (i, test) => { const v = column(i); return v.length > 0 && v.filter(test).length >= v.length * 0.6; };
+    const isId = v => /^[A-Za-z0-9_-]{11}$/.test(v) && /[A-Za-z]/.test(v);
+    const isTime = v => /^\d+:\d{2}(:\d{2})?$/.test(v);
+    const isNumber = v => /^-?[\d.,\s\u00A0\u202F']+%?$/.test(v) || isTime(v);
+    const isWhen = v => !isNumber(v) && /(^|\D)(19|20)\d{2}(\D|$)/.test(v);     // a date with its year, in any language
+    if (!("date" in col) && !("id" in col) && most(0, isDateCell)) set("date", 0);
+    if (!("id" in col)) { for (let i = 0; i < Math.min(3, width); i++) { if (!used.has(i) && most(i, isId)) { set("id", i); break; } } }
+    // no column of 11-character ids: the first column still names the content when it holds one-word codes followed by a column of text
+    const isCode = v => /^[\w-]{5,40}$/.test(v) && /[A-Za-z]/.test(v) && /\d/.test(v);
+    if (!("id" in col) && !("date" in col) && width > 2 && !used.has(0) && most(0, isCode) && !most(1, isNumber)) set("id", 0);
+    if (!("title" in col) && "id" in col && col.id + 1 < width && !used.has(col.id + 1) && !most(col.id + 1, isNumber)) set("title", col.id + 1);
+    if (!("published" in col)) {
+      for (let i = ("title" in col ? col.title : -1) + 1; i < width; i++) { if (!used.has(i) && most(i, isWhen)) { set("published", i); break; } }
+    }
+    if (!("dur" in col) && "published" in col && col.published + 1 < width && !used.has(col.published + 1) && most(col.published + 1, isNumber)) set("dur", col.published + 1);
+
+    // the columns of numbers that are still unnamed, in YouTube's own order:
+    // counts are views, then subscribers, then impressions; the column with decimals is the watch time;
+    // the percentage is the click-through rate; the column of minutes and seconds is the average view duration
+    const from = Math.max("dur" in col ? col.dur : -1, "published" in col ? col.published : -1, "title" in col ? col.title : -1, "id" in col ? col.id : -1, "date" in col ? col.date : -1) + 1;
+    if ("id" in col || "title" in col) {
+      const counts = ["views", "subs", "imp"];
+      for (let i = from; i < width; i++) {
+        if (used.has(i)) continue;
+        const values = column(i);
+        if (!values.length || !most(i, isNumber)) continue;
+        const percent = heads[i].includes("%") || values.some(v => v.endsWith("%"));
+        const decimals = values.some(v => /[.,]\d{1,2}$/.test(v) || /[.,]\d{4,}$/.test(v) || /^0[.,]\d+$/.test(v));
+        if (most(i, isTime)) set("avd", i, true);
+        else if (percent) {
+          const read = numberReader(values, true);
+          const mean = values.reduce((t, v) => t + read(v), 0) / values.length;
+          if (mean > 25) set("apv", i, true) || set("ctr", i, true);
+          else set("ctr", i, true) || set("apv", i, true);
+        } else if (decimals) set("watch", i, true);
+        else { const name = counts.find(c => !(c in col)); if (name) set(name, i, true); }
+      }
+    }
+  }
+  if (guessed.length) col.guessed = guessed;
   return col;
 }
 
-function looksYouTube(text) {
-  const first = String(text).replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
-  const col = youtubeColumns(parseCSV(first, ",")[0]);
-  return "views" in col && ("title" in col || "id" in col);
+// Which of the three files of a YouTube export this is: "table" (the videos), "chart" or "totals"
+// (both day by day), or "" when it is not a YouTube file.
+function youtubeKind(text) {
+  text = String(text).replace(/^\uFEFF/, "");
+  const lines = text.split(/\r?\n/, 14).join("\n");
+  const rows = parseCSV(lines, delimiterOf(text)).filter(r => r.some(c => String(c).trim() !== ""));
+  if (rows.length < 2) return "";
+  const col = youtubeColumns(rows[0], rows.slice(1));
+  if ("date" in col) {
+    if (("id" in col && col.id > col.date) || ("title" in col && col.title > col.date)) return "chart";
+    return rows[0].length <= 3 ? "totals" : "";
+  }
+  return "views" in col && ("title" in col || "id" in col) ? "table" : "";
 }
 
+function looksYouTube(text) { return youtubeKind(text) === "table"; }
+
 function readYouTube(tableText, totalsText) {
-  const rows = parseCSV(String(tableText).replace(/^\uFEFF/, ""), ",").filter(r => r.some(c => String(c).trim() !== ""));
-  const col = youtubeColumns(rows[0]);
+  tableText = String(tableText).replace(/^\uFEFF/, "");
+  const kind = youtubeKind(tableText);
+  if (kind === "chart" || kind === "totals") throw new Error("youtube-chart-file");
+  const rows = parseCSV(tableText, delimiterOf(tableText)).filter(r => r.some(c => String(c).trim() !== ""));
+  const col = youtubeColumns(rows[0], rows.slice(1));
   if (!("views" in col) || !("title" in col || "id" in col)) throw new Error("not-an-export");
-  if ("date" in col) throw new Error("youtube-chart-file");
-  const get = (r, k) => (k in col ? String(r[col[k]] == null ? "" : r[col[k]]).trim() : "");
+  const body = rows.slice(1);
+  let totalsRows = [];
+  if (totalsText) {
+    totalsText = String(totalsText).replace(/^\uFEFF/, "");
+    totalsRows = parseCSV(totalsText, delimiterOf(totalsText)).filter(r => r.length >= 2 && r.some(c => String(c).trim() !== ""));
+  }
+  const sameName = (x, y) => String(x == null ? "" : x).trim().toLowerCase() === String(y == null ? "" : y).trim().toLowerCase();
+  const totalsName = totalsRows.length && !isDateCell(totalsRows[0][0]) ? totalsRows[0][totalsRows[0].length - 1] : "";
+  const totalsSum = (() => {
+    const lines = totalsRows.filter(r => isDateCell(r[0]));
+    const read = numberReader(lines.map(r => r[r.length - 1]), false);
+    return lines.reduce((t, r) => t + read(r[r.length - 1]), 0);
+  })();
+
+  // When the count columns were told apart by their order only, cross-check them with what the file itself says:
+  // the daily totals file follows the views, nobody watches a video for many times its length,
+  // and a video that was never shown cannot have been clicked.
+  const guessedCounts = (col.guessed || []).filter(k => k === "views" || k === "subs" || k === "imp");
+  if (guessedCounts.includes("views") && guessedCounts.length > 1) {
+    const spots = guessedCounts.map(k => col[k]);
+    const read = i => { const f = numberReader(body.map(r => r[i]), false); return r => f(r[i]); };
+    const firstRow = body[0] || [];
+    const hasTotalRow = !("title" in col) ? false : !String(firstRow[col.title] || "").trim();
+    let viewsAt = -1;
+    const byName = totalsName ? spots.filter(i => sameName(rows[0][i], totalsName)) : [];
+    if (byName.length === 1) viewsAt = byName[0];
+    if (viewsAt < 0 && hasTotalRow && totalsSum > 0) {
+      const bySum = spots.filter(i => Math.abs(read(i)(firstRow) - totalsSum) <= totalsSum * 0.02);
+      if (bySum.length === 1) viewsAt = bySum[0];
+    }
+    if (viewsAt < 0 && "watch" in col && "dur" in col) {
+      const hours = numberReader(body.map(r => r[col.watch]), true);
+      const tooLong = i => {
+        const f = read(i);
+        return body.filter(r => { const v = f(r), d = num(plainDigits(r[col.dur])), h = hours(r[col.watch]); return d > 0 && h > 0 && (v <= 0 || h * 3600 / v > d * 3); }).length;
+      };
+      const scores = spots.map(tooLong), best = Math.min(...scores);
+      if (scores.filter(x => x === best).length === 1) viewsAt = spots[scores.indexOf(best)];
+    }
+    if (viewsAt >= 0) {
+      const others = spots.filter(i => i !== viewsAt);
+      col.views = viewsAt;
+      if (others.length === 1) {
+        const name = guessedCounts.includes("imp") && !guessedCounts.includes("subs") ? "imp" : guessedCounts.find(k => k !== "views");
+        col[name] = others[0];
+      } else if (others.length === 2) {
+        // impressions: the column that is never zero where the click-through rate is above zero; failing that, the larger one
+        const rate = "ctr" in col ? numberReader(body.map(r => r[col.ctr]), true) : null;
+        const clash = i => { const f = read(i); return rate ? body.filter(r => f(r) <= 0 && rate(r[col.ctr]) > 0).length : 0; };
+        const sumOf = i => { const f = read(i); return body.reduce((t, r) => t + Math.abs(f(r)), 0); };
+        const [x, y] = others;
+        const impAt = clash(x) !== clash(y) ? (clash(x) < clash(y) ? x : y) : (sumOf(x) >= sumOf(y) ? x : y);
+        col.imp = impAt; col.subs = impAt === x ? y : x;
+      }
+    }
+  }
+  const get = (r, k) => (k in col && typeof col[k] === "number" ? String(r[col[k]] == null ? "" : r[col[k]]).trim() : "");
+  const reader = (k, rate) => (k in col ? numberReader(body.map(r => r[col[k]]), rate) : () => 0);
+  const n = { views: reader("views", false), subs: reader("subs", false), imp: reader("imp", false), watch: reader("watch", true), ctr: reader("ctr", true), apv: reader("apv", true) };
+  const time = v => { v = plainDigits(v).trim(); return v.includes(":") ? v.split(":").reduce((t, part) => t * 60 + num(part), 0) : num(v); };
   const data = {
-    videos: [], total: null, daily: [], range: "",
+    videos: [], total: null, daily: [], range: "", guessed: col.guessed || [],
     has: { ctr: "ctr" in col && "imp" in col, subs: "subs" in col, dur: "dur" in col, watched: "apv" in col || ("avd" in col && "dur" in col) }
   };
-  for (const r of rows.slice(1)) {
-    const first = String(r[0] || "").trim();
+  for (const r of body) {
     const row = {
-      id: get(r, "id"), title: get(r, "title"), views: num(get(r, "views")), watch: num(get(r, "watch")), subs: num(get(r, "subs")),
-      imp: num(get(r, "imp")), ctr: num(get(r, "ctr")), dur: secs(get(r, "dur")), avd: secs(get(r, "avd")), apv: num(get(r, "apv"))
+      id: get(r, "id"), title: get(r, "title"), views: n.views(get(r, "views")), watch: n.watch(get(r, "watch")), subs: n.subs(get(r, "subs")),
+      imp: n.imp(get(r, "imp")), ctr: n.ctr(get(r, "ctr")), dur: time(get(r, "dur")), avd: time(get(r, "avd")), apv: n.apv(get(r, "apv"))
     };
-    // the first row of the export is the total of the channel, not a video
-    const unnamed = !row.title && !get(r, "published") && !/^[\w-]{11}$/.test(row.id);
-    if (/^total$/i.test(first) || (unnamed && !data.total && !data.videos.length)) { data.total = row; continue; }
+    // the first row of the export is the total of the channel, not a video: it has no title, no date and no video id
+    const unnamed = !row.title && !get(r, "published") && ("title" in col || !/^[\w-]{11}$/.test(row.id));
+    if (unnamed && !data.total && !data.videos.length) { data.total = row; continue; }
     if (unnamed) continue;
     if (!row.title) row.title = row.id || "Untitled video";
     data.videos.push(row);
   }
-  if (totalsText) {
-    for (const r of parseCSV(String(totalsText).replace(/^\uFEFF/, ""), ",")) {
-      const a = String(r[0] || "").trim();
-      if (r.length < 2) continue;
-      let date = "";
-      if (/^\d{4}-\d{2}-\d{2}$/.test(a)) date = a;
-      else if (/\d{4}/.test(a)) {
-        const stamp = Date.parse(a + " UTC");
-        if (!Number.isNaN(stamp)) date = new Date(stamp).toISOString().slice(0, 10);
-      }
-      if (date) data.daily.push({ date, v: num(r[r.length - 1]) });
-    }
+  if (totalsRows.length) {
+    const lines = totalsRows.filter(r => isDateCell(r[0]) || /[A-Za-z]/.test(String(r[0])));
+    const day = dateReader(lines.map(r => r[0])), count = numberReader(lines.filter(r => isDateCell(r[0])).map(r => r[r.length - 1]), false);
+    for (const r of lines) { const date = day(r[0]); if (date) data.daily.push({ date, v: count(r[r.length - 1]) }); }
     data.daily.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
     if (data.daily.length) data.range = data.daily[0].date + " - " + data.daily[data.daily.length - 1].date;
+    // the chart of the export can follow another number than the views: then its days are not daily views
+    const isViews = !totalsName || sameName(totalsName, rows[0][col.views]) ||
+      !data.total || Math.abs(data.total.views - totalsSum) <= Math.max(1, totalsSum * 0.02);
+    if (!isViews) data.daily = [];
   }
   return data;
 }
@@ -908,6 +1178,7 @@ function buildVideoIdeas(facts, videos, report) {
   const lines = ["I run a YouTube channel. These are my real numbers" + period + ":"];
   lines.push("- Views by video: " + videos.slice(0, 5).map(v => q(v.title) + " " + pct(share(v)) + "%").join(", ") +
     (videos.length > 5 ? ", and " + (videos.length - 5) + " more videos" : "") + ".");
+  if (facts.subject) lines.push("- Almost all my videos are about " + q(facts.subject) + ".");
   if (facts.word) lines.push("- My strongest theme is " + q(facts.word) + ": " + facts.wordCount + " videos about it bring " + pct(facts.wordShare) + "% of my views.");
   else lines.push("- My strongest video is " + q(top.title) + ".");
   if (facts.lowCtr) lines.push("- " + q(facts.lowCtr.title) + " is shown a lot but rarely clicked: " + pct(facts.lowCtr.ctr) + "% click-through, against " + pct(facts.channelCtr) + "% for the channel.");
@@ -926,7 +1197,7 @@ function buildVideoIdeas(facts, videos, report) {
     "Give me 5 ideas for a follow-up to my video " + q(top.title) + ". For each one: a title under 60 characters, the thumbnail (what it shows, and three words at most on it), the hook for the first 15 seconds, and an outline in five points. No two ideas with the same angle. Then tell me which one to film first, and why.");
 
   const bestLong = videos.find(v => v.dur > 60), bestShort = videos.find(v => v.dur > 0 && v.dur <= 60);
-  if (bestLong) {
+  if (bestLong && (share(bestLong) >= 10 || !bestShort)) {
     add("shorts", "Cut 3 Shorts from " + t(bestLong.title),
       "A Short is the cheapest way to bring new viewers to a video that already works.",
       "Here is the transcript of my video " + q(bestLong.title) + ":\n[paste the transcript, or describe the video in a few lines]\n\nPropose 3 Shorts of under 60 seconds drawn from it. For each one: the moment to use, the on-screen text for the first two seconds (seven words at most), the script, a title, and the closing line that sends viewers to the full video.");
@@ -995,7 +1266,7 @@ function analyzeYouTube(data) {
     const weight = new Map(), count = new Map();
     const ok = w => w.length >= 3 && !STOP.has(w) && !YT_STOP.has(w) && !/^\d+$/.test(w);
     for (const v of videos) {
-      const words = v.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+      const words = v.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
       const keys = new Set();
       for (let i = 0; i < words.length; i++) {
         if (!ok(words[i])) continue;
@@ -1008,7 +1279,12 @@ function analyzeYouTube(data) {
       }
     }
     let word = "", wordViews = 0, pair = "", pairViews = 0;
+    const everywhere = N >= 5 ? Math.ceil(N * 0.8) : Infinity;
     for (const [k, w] of weight) {
+      if (count.get(k) >= everywhere) {
+        if (!k.includes(" ") && (!facts.subject || count.get(k) > count.get(facts.subject))) facts.subject = k;
+        continue;
+      }
       if (count.get(k) < 2) continue;
       if (k.includes(" ")) { if (w > pairViews) { pair = k; pairViews = w; } }
       else if (w > wordViews) { word = k; wordViews = w; }
@@ -1046,14 +1322,16 @@ function analyzeYouTube(data) {
       facts.channelCtr = channelCtr;
       if (channelCtr > 0) {
         let low = null;
-        for (const v of videos) { if (v.imp / totalImp >= 0.08 && v.ctr > 0 && (!low || v.ctr < low.ctr)) low = v; }
+        // a video with more views than impressions is found another way (the Shorts feed, a link): its click-through says little
+        const byThumbnail = v => v.imp >= v.views;
+        for (const v of videos) { if (v.imp >= 500 && byThumbnail(v) && v.imp / totalImp >= 0.08 && v.ctr > 0 && (!low || v.ctr < low.ctr)) low = v; }
         if (low && low.ctr < channelCtr * 0.6) {
           facts.lowCtr = low;
           fix.push({ score: (1 - low.ctr / channelCtr) * 100, text: q(low.title) + " is shown a lot but rarely clicked: " + pct(low.ctr) + "% click-through, against " + pct(channelCtr) + "% for the channel. Change its title and thumbnail." });
           todo.push({ rank: 2, text: "Change the title and thumbnail of " + q(low.title) + "." });
         }
         let high = null;
-        for (const v of videos) { if (v !== top && v.imp >= 200 && v.imp / totalImp >= 0.02 && (!high || v.ctr > high.ctr)) high = v; }
+        for (const v of videos) { if (v !== top && v.imp >= 200 && byThumbnail(v) && v.imp / totalImp >= 0.02 && (!high || v.ctr > high.ctr)) high = v; }
         if (high && high.ctr >= channelCtr * 1.3) {
           facts.highCtr = high;
           keep.push({ score: (high.ctr / channelCtr - 1) * 60, text: q(high.title) + " gets clicked when it is shown: " + pct(high.ctr) + "% click-through, against " + pct(channelCtr) + "% for the channel. Its title and thumbnail work." });
@@ -1077,20 +1355,26 @@ function analyzeYouTube(data) {
 
     // short videos against long ones
     if (data.has.dur) {
+      const middle = list => {
+        const sorted = list.map(v => v.views).sort((a, b) => a - b);
+        if (!sorted.length) return 0;
+        const m = Math.floor(sorted.length / 2);
+        return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
+      };
       const group = list => {
         const views = sum(list, "views");
-        return { n: list.length, views, avg: list.length ? views / list.length : 0, subs: per1000(sum(list, "subs"), views) };
+        return { n: list.length, views, avg: list.length ? views / list.length : 0, mid: middle(list), subsCount: sum(list, "subs"), subs: per1000(sum(list, "subs"), views) };
       };
       const short = group(videos.filter(v => v.dur > 0 && v.dur <= 60)), long = group(videos.filter(v => v.dur > 60));
       facts.formats = { short, long };
       if (short.n >= 2 && long.n >= 2 && short.avg > 0 && long.avg > 0) {
         const ratio = short.avg / long.avg;
-        if (ratio >= 1.5) {
+        if (ratio >= 1.5 && short.mid > long.mid) {
           keep.push({ score: Math.min(90, ratio * 20), text: "Your videos of a minute or less get " + fmt1(ratio) + " times the views of your longer ones: " + whole(short.avg) + " views each on average, against " + whole(long.avg) + "." });
-        } else if (ratio <= 1 / 1.5) {
+        } else if (ratio <= 1 / 1.5 && long.mid > short.mid) {
           keep.push({ score: Math.min(90, 20 / ratio), text: "Your longer videos get " + fmt1(1 / ratio) + " times the views of your videos of a minute or less: " + whole(long.avg) + " views each on average, against " + whole(short.avg) + "." });
         }
-        if (data.has.subs && short.subs > 0 && long.subs >= short.subs * 1.5) {
+        if (data.has.subs && short.subs > 0 && long.subsCount >= 5 && long.subs >= short.subs * 1.5) {
           watch.push({ score: 45, text: "Your longer videos bring " + fmt1(long.subs) + " subscribers per 1,000 views, your videos of a minute or less " + fmt1(short.subs) + ". To grow subscribers, make longer videos." });
         }
       }
@@ -1127,23 +1411,26 @@ function analyzeYouTube(data) {
     const first = mean(daily.slice(0, half)), second = mean(daily.slice(daily.length - half));
     if (first > 0) {
       const change = (second / first - 1) * 100;
-      if (change >= 15) keep.push({ score: change, text: "Views grew " + pct(change) + "% between the first and the second half of the period." });
+      if (change >= 200) keep.push({ score: 200, text: "Views were " + fmt1(second / first) + " times higher in the second half of the period than in the first." });
+      else if (change >= 15) keep.push({ score: change, text: "Views grew " + pct(change) + "% between the first and the second half of the period." });
       if (change <= -15) watch.push({ score: -change, text: "Views fell " + pct(-change) + "% between the first and the second half of the period." });
     }
   }
   let week = null;
   if (daily.length >= 14) {
-    const sums = Array(7).fill(0), n = Array(7).fill(0);
+    const sums = Array(7).fill(0), n = Array(7).fill(0), peak = Array(7).fill(0);
     for (const d of daily) {
       const day = new Date(d.date + "T00:00:00Z").getUTCDay();
-      if (!Number.isNaN(day)) { sums[day] += d.v; n[day]++; }
+      if (!Number.isNaN(day)) { sums[day] += d.v; n[day]++; peak[day] = Math.max(peak[day], d.v); }
     }
+    const active = daily.filter(d => d.v > 0).length;
     week = [1, 2, 3, 4, 5, 6, 0].map(i => ({ day: DAYS[i], avg: n[i] ? sums[i] / n[i] : 0 }));
-    if (daily.length >= 28) {
+    if (daily.length >= 28 && active >= 21) {
       const overall = daily.reduce((s, d) => s + d.v, 0) / daily.length;
       let bestDay = -1, bestAvg = 0;
       for (let i = 0; i < 7; i++) { if (n[i] && sums[i] / n[i] > bestAvg) { bestAvg = sums[i] / n[i]; bestDay = i; } }
-      if (bestDay >= 0 && overall > 0 && bestAvg >= overall * 1.12) {
+      // one big day does not make a best day of the week
+      if (bestDay >= 0 && overall > 0 && bestAvg >= overall * 1.12 && peak[bestDay] <= sums[bestDay] * 0.5) {
         facts.bestDay = DAYS[bestDay];
         keep.push({ score: (bestAvg / overall - 1) * 100, text: DAYS[bestDay] + " is your best day: " + pct((bestAvg / overall - 1) * 100) + "% above your average day." });
         todo.push({ rank: 6, text: "Publish your main video of the week on " + DAYS[bestDay] + "." });
@@ -1167,6 +1454,15 @@ function analyzeYouTube(data) {
   todo.sort((a, b) => a.rank - b.rank);
   report.todo = todo.slice(0, 3).map(t => t.text);
   if (report.todo.length < 3) report.todo.push("Export again in 30 days and compare the two reports.");
+
+  if (data.total && total > 0 && data.total.views > total * 1.1) {
+    report.foot = "YouTube counts " + whole(data.total.views) + " views for these dates. The videos listed in your export add up to " + whole(total) +
+      ", and the percentages on this sheet are shares of those. Worked out inside your browser.";
+  }
+
+  if (data.guessed && data.guessed.length) {
+    report.foot += " Some column names of this export are in a language BoardScope does not know yet, so those columns were recognised by their values. Check that the views shown here match YouTube Studio.";
+  }
 
   const made = buildVideoIdeas(facts, videos, report);
   report.ideas = made.ideas;
@@ -1337,26 +1633,54 @@ async function unzip(file) {
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
       data = new Uint8Array(await new Response(stream).arrayBuffer());
     } else continue;
-    out.push({ name, text: new TextDecoder().decode(data) });
+    out.push({ name, text: decodeText(data) });
   }
   return out;
 }
 
 // Works out which platform a file comes from, and builds its report.
+// Text of a file, whatever its encoding (YouTube and Pinterest write UTF-8, spreadsheets often UTF-16).
+function decodeText(bytes) {
+  if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder("utf-16be").decode(bytes);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+async function textOf(file) { return decodeText(new Uint8Array(await file.arrayBuffer())); }
+
 async function loadReport(file) {
   const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
   if (head[0] === 0x50 && head[1] === 0x4B) {
     let files;
     try { files = await unzip(file); } catch (error) { throw new Error("zip-unreadable"); }
-    const table = files.find(f => /(^|\/)table data\.csv$/i.test(f.name)) || files.find(f => !/chart/i.test(f.name) && looksYouTube(f.text));
-    if (!table) throw new Error("zip-without-table");
-    const totals = files.find(f => /(^|\/)totals\.csv$/i.test(f.name));
+    // the file names are tried first, then what each file holds
+    const kinds = files.map(f => youtubeKind(f.text));
+    const table = files.find((f, i) => /(^|\/)table data\.csv$/i.test(f.name) && kinds[i] === "table") || files.find((f, i) => kinds[i] === "table");
+    if (!table) {
+      // not a YouTube export: a Pinterest export that was zipped still reads
+      for (const f of files) {
+        let data = null;
+        try { data = readExport(f.text); } catch (error) {}
+        if (data && (data.boards.length || data.pins.length)) { const report = analyze(data); report.platform = "pinterest"; return report; }
+      }
+      throw new Error("zip-without-table");
+    }
+    const totals = files.find((f, i) => /(^|\/)totals\.csv$/i.test(f.name) && kinds[i] !== "table") || files.find((f, i) => kinds[i] === "totals");
     return analyzeYouTube(readYouTube(table.text, totals ? totals.text : ""));
   }
-  const text = await file.text();
-  if (looksYouTube(text)) return analyzeYouTube(readYouTube(text, ""));
-  if (/^(totals|chart data)/i.test(file.name || "")) throw new Error("youtube-chart-file");
-  const report = analyze(readExport(text));
+  const text = await textOf(file);
+  const kind = youtubeKind(text);
+  if (kind === "table") return analyzeYouTube(readYouTube(text, ""));
+  let data = null;
+  try { data = readExport(text); } catch (error) {}
+  const named = /^(totals|chart data)/i.test(file.name || "");
+  if (data && (data.boards.length || data.pins.length)) {
+    const report = analyze(data);
+    report.platform = "pinterest";
+    return report;
+  }
+  if (kind === "chart" || named || (kind === "totals" && platform === "youtube")) throw new Error("youtube-chart-file");
+  if (!data) throw new Error("not-an-export");
+  const report = analyze(data);
   report.platform = "pinterest";
   return report;
 }
@@ -1377,12 +1701,26 @@ function el(tag, className, text) {
 
 // Set this to false once the 50 free full reports are gone.
 const FULL_FREE = true;
+// The payment page (a Stripe Payment Link). While it is empty nothing is sold.
+// In Stripe the link must send the buyer back to https://boardscope.org/?paid={CHECKOUT_SESSION_ID}
+const PAY_LINK = "";
+const PRICE = "$12";
+const SELLING = !FULL_FREE && !!PAY_LINK;
 
 const fullSection = document.getElementById("full");
 let current = null;          // the report of the visitor's own file
 let unlocked = false;
 let failures = 0;
 try { unlocked = localStorage.getItem("boardscope-full") === "1"; } catch (error) {}
+
+// Paid access. Stripe sends the buyer back with its payment reference in the address;
+// it is kept in this browser. This is a courtesy lock, not a vault: the report is
+// worked out in the browser, so nothing here can stop a determined person.
+const PAID_KEY = "boardscope-paid";
+const paidRef = value => /^cs_[A-Za-z0-9_]{20,}$/.test(value || "") ? value : "";
+let paid = "";
+try { paid = paidRef(localStorage.getItem(PAID_KEY)); } catch (error) {}
+const isOpen = () => unlocked || !!paid;
 
 const fmtInt = n => Math.round(n).toLocaleString("en-US");
 
@@ -1409,10 +1747,12 @@ function unlockBox(isSample, report) {
     const list = el("ul");
     for (const t of [more[0].toUpperCase() + more.slice(1), "One prompt that holds all your numbers"].concat(words.list)) list.append(el("li", "", t));
     box.append(list);
-    box.append(el("p", "", FULL_FREE ? "Drop your file to get yours. Free for the first 50 people." : "Drop your file to see your short report."));
+    box.append(el("p", "", FULL_FREE ? "Drop your file to get yours. Free for the first 50 people."
+      : SELLING ? "Drop your file to see your short report, free. The full report is " + PRICE + ", paid once."
+      : "Drop your file to see your short report."));
     return box;
   }
-  if (unlocked && FULL_FREE) {
+  if (isOpen()) {
     box.append(el("h3", "", "Your full report is open"));
     const go = el("button", "", "See my full report");
     go.type = "button";
@@ -1420,6 +1760,24 @@ function unlockBox(isSample, report) {
     const line = el("p");
     line.append(go);
     box.append(line);
+    return box;
+  }
+  if (SELLING) {
+    box.append(el("h3", "", "Get your full report"));
+    box.append(el("p", "", "It adds " + (ideaCount ? more + ", " : "") + words.adds + ". " + PRICE + ", paid once. No subscription."));
+    const pay = el("a", "button", "Get the full report: " + PRICE);
+    pay.href = PAY_LINK;
+    pay.target = "_blank";
+    pay.rel = "noopener";
+    pay.addEventListener("click", () => count("pay-clicked"));
+    const line = el("p", "pay");
+    line.append(pay);
+    box.append(line);
+    const fine = el("p", "fine", "You pay by card on Stripe's page, in a new tab. This report stays here and opens in full as soon as you have paid. Money back within 14 days if you ask. ");
+    const terms = el("a", "", "Terms");
+    terms.href = "terms.html";
+    fine.append(terms, ".");
+    box.append(fine);
     return box;
   }
   box.append(el("h3", "", FULL_FREE ? "Get your full report, free" : "Want the full report?"));
@@ -1813,11 +2171,11 @@ async function readFile(file) {
     failures = 0;
     count(report.platform === "youtube" ? "youtube-file-dropped" : "file-dropped");
     render(report, false);
-    if (unlocked && FULL_FREE) renderFull(report); else fullSection.hidden = true;
+    if (isOpen()) renderFull(report); else fullSection.hidden = true;
     sampleButton.hidden = false;
     say(dropMsg, report.thin
       ? PLATFORMS[platform].thin
-      : unlocked && FULL_FREE ? "Your report is ready, with the full one under it."
+      : isOpen() ? "Your report is ready, with the full one under it."
       : "Your short report is ready. The full one is one step away, at the foot of the report.", "ok");
     if (window.matchMedia("(max-width: 900px)").matches) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
@@ -1854,11 +2212,56 @@ for (const b of switchButtons) {
 }
 setPlatform(startPlatform);
 
+// Back from the payment page: Stripe adds "?paid=" and its payment reference.
+const paidNote = document.getElementById("paid-note");
+const cameBackPaid = paidRef(new URLSearchParams(location.search).get("paid"));
+if (cameBackPaid) {
+  paid = cameBackPaid;
+  try { localStorage.setItem(PAID_KEY, paid); } catch (error) {}
+  paidNote.append(el("strong", "", "Payment received. Thank you."));
+  paidNote.append(el("p", "", "Your full report is open. If your report is still in another tab, go back to it: it has opened in full. Otherwise drop your file just below."));
+  paidNote.append(el("p", "", "On another phone or computer, this link opens the full report again. Keep it somewhere."));
+  const keep = el("button", "quiet", "Copy my access link");
+  keep.type = "button";
+  const accessLink = location.origin + location.pathname + "?paid=" + paid;
+  keep.addEventListener("click", async () => {
+    keep.textContent = (await copyText(accessLink)) ? "Copied" : "Copy did not work: bookmark this page instead";
+  });
+  paidNote.append(keep);
+  paidNote.hidden = false;
+}
+
+// The payment happens in another tab. When it is done, open the full report in this one.
+function openIfPaid() {
+  if (paid) return;
+  try { paid = paidRef(localStorage.getItem(PAID_KEY)); } catch (error) {}
+  if (!paid || !current) return;
+  render(current, false);
+  renderFull(current);
+  say(dropMsg, "Payment received. Your full report is open, under the short one.", "ok");
+  fullSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+window.addEventListener("storage", event => { if (event.key === PAID_KEY) openIfPaid(); });
+window.addEventListener("focus", openIfPaid);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) openIfPaid(); });
+
+// Once the full report is sold, the page says so everywhere it used to say "free for the first 50".
+if (SELLING) {
+  document.getElementById("offer-lede").textContent = "The short report is free and asks for nothing. The full report is " + PRICE + ", paid once, with no subscription. Your file is read in your browser and is never uploaded.";
+  document.getElementById("faq-free").textContent = "The short report is free. The full report costs " + PRICE + ", paid once, with no monthly fee. You pay by card on Stripe's page, and you get your money back within 14 days if you ask.";
+  document.getElementById("faq-email-q").textContent = "Do you ask for my email?";
+  document.getElementById("faq-email").textContent = "Not on this page. The payment page asks for it, to send your receipt. There is no newsletter.";
+  document.getElementById("more-title").textContent = "The full report: " + PRICE + ", paid once.";
+  document.getElementById("more-intro").textContent = "Drop your file and read the short report for free. The full report adds all your content ideas with their AI prompts. No subscription, and your money back within 14 days if you ask.";
+  document.getElementById("terms-link").hidden = false;
+}
+
 // Visit counter (GoatCounter: no cookies, no IP address kept, nothing about the file).
 // Put the site code here to switch it on. While it is empty, nothing is counted.
 const COUNTER_CODE = "aurl";
 const arrivedFrom = new URLSearchParams(location.search).get("utm_source") || "";
 if (COUNTER_CODE) {
+  if (cameBackPaid) window.addEventListener("load", () => count("payment-return"));
   window.goatcounter = { path: location.pathname + (startPlatform === "youtube" ? "youtube" : ""), referrer: arrivedFrom || document.referrer };
   const counter = document.createElement("script");
   counter.async = true;
@@ -1868,9 +2271,9 @@ if (COUNTER_CODE) {
 }
 
 // Pinterest adds "?utm_source=..." to the links it opens. Take it out of the address bar.
-if (/[?&]utm_/.test(location.search)) {
+if (/[?&](utm_|paid=)/.test(location.search)) {
   const query = new URLSearchParams(location.search);
-  for (const key of [...query.keys()]) { if (key.startsWith("utm_")) query.delete(key); }
+  for (const key of [...query.keys()]) { if (key.startsWith("utm_") || key === "paid") query.delete(key); }
   const rest = query.toString();
   try { history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash); } catch (error) {}
 }
