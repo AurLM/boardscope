@@ -837,6 +837,14 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
 .more .button { font-size: 18px; padding: 16px 28px; }
 @media (max-width: 900px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .bento { gap: 10px; } .bento > div { padding: 20px 16px; } .bento h3 { font-size: 16.5px; } }
+
+/* how many free full reports are left */
+.spots { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); display: grid; gap: 8px; max-width: 320px; margin-top: 18px; }
+.spots i { display: block; height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--accent) calc(var(--p, 1) * 100%), var(--line) 0); }
+[dir="rtl"] .spots i { background: linear-gradient(to left, var(--accent) calc(var(--p, 1) * 100%), var(--line) 0); }
+.more .spots { margin: 22px auto 0; text-align: center; }
+.gate .unlock .spots { margin-top: 18px; font-size: 13px; }
+@media print { .spots { display: none; } }
 </style>
 <style>
 /* ---- the inner pages ---- */
@@ -866,6 +874,34 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
 .page .faq { max-width: 900px; margin-inline: auto; grid-template-columns: minmax(0, 1fr); }
 .page .versus { max-width: 940px; margin-inline: auto; }
 .page .platforms { justify-content: center; }
+.page .more .spots { margin: 22px auto 0; text-align: center; }
+.review { max-width: 620px; margin: 0 auto; display: grid; gap: 10px; text-align: start; }
+.review > label, .review legend { font-weight: 600; font-size: 15px; margin-top: 14px; padding: 0; }
+.review textarea, .review input[type="text"] { font: inherit; color: var(--ink); background: none; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; width: 100%; box-sizing: border-box; resize: vertical; }
+.review textarea:focus, .review input[type="text"]:focus { outline: none; border-color: var(--accent); }
+.review button { margin-top: 16px; font-size: 18px; padding: 16px 26px; justify-self: start; }
+.review .msg:empty { display: none; }
+.review .msg.ok { color: var(--good); font-weight: 600; }
+.review .msg.err { color: var(--bad, #D6455D); font-weight: 600; }
+.stars { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.stars legend { float: none; width: 100%; margin-bottom: 6px; }
+.stars label { position: relative; cursor: pointer; font-size: 40px; line-height: 1; color: var(--line); transition: color .12s ease, transform .12s ease; }
+.stars label.on { color: var(--accent); }
+.stars label:hover { transform: scale(1.12); }
+.stars input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.stars label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.starrow { display: inline-flex; gap: 2px; color: var(--line); font-size: 18px; line-height: 1; }
+.starrow i { font-style: normal; }
+.starrow i.on { color: var(--accent); }
+.avg { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; margin-top: 18px; }
+.avg .starrow { font-size: 24px; }
+.avg span:last-child { color: var(--muted); }
+.reviewlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; max-width: 940px; margin: 36px auto 0; text-align: start; }
+.reviewcard { margin: 0; border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 12px; align-content: start; }
+.reviewcard blockquote { margin: 0; font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+.reviewcard figcaption { color: var(--muted); font-size: 14px; }
+.page .rules { max-width: 46em; margin: 40px auto 0; text-align: center; }
+#review-none { text-align: center; color: var(--muted); }
 [hidden] { display: none !important; }
 @media (max-width: 760px) { .plans { grid-template-columns: minmax(0, 1fr); } .plan { padding: 30px 24px; } }
 </style>
@@ -886,6 +922,7 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
       <a href="how.html" data-t="nav.how">How it works</a>
       <a href="pricing.html" aria-current="page" data-t="nav.pricing">Pricing</a>
       <a href="faq.html" data-t="nav.faq">FAQ</a>
+      <a href="reviews.html" data-t="nav.reviews">Reviews</a>
     </nav>
     <div class="bar-end">
       <a class="status go" href="./#drop" data-t="more.button">Drop my file</a>
@@ -900,7 +937,7 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
     <section class="pagehead">
       <h1 data-t="pricing.h1">One price. <mark>No subscription</mark>.</h1>
       <p class="lede" data-t="pricing.lede" data-when="free">The check-up is free. The full report is free for the first 50 people.</p>
-      <p class="lede" data-t="pricing.lede.sold" data-when="selling" hidden>The check-up is free. The full report is paid once.</p>
+      <p class="lede" data-t="pricing.lede.sold" data-when="waitlist selling" hidden>The check-up is free. The full report is paid once.</p>
     </section>
     <section class="block first">
       <div class="plans">
@@ -917,11 +954,13 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
           <a class="button quiet" href="./#drop" data-t="more.button">Drop my file</a>
         </div>
         <div class="plan best">
-          <span class="tagline" data-t="pricing.first" data-when="free">First 50 people</span>
+          <span class="tagline" data-t="pricing.first" data-when="free" data-spots="short">First 50 people</span>
+          <span class="tagline" data-t="pricing.gone.tag" data-when="waitlist" hidden>Not on sale yet</span>
           <p class="name" data-t="pricing.full">Full report</p>
           <p class="price" data-when="free"><span data-t="pricing.free">Free</span><s>$12</s></p>
-          <p class="price" data-when="selling" hidden>$12</p>
+          <p class="price" data-when="waitlist selling" hidden>$12</p>
           <p class="sub" data-t="pricing.full.sub" data-when="free">Free for the first 50 people. After that it is planned at $12, paid once.</p>
+          <p class="sub" data-k data-when="waitlist" hidden>The 50 free full reports are gone. Leave your email and you get one message when the paid version opens.</p>
           <p class="sub" data-t="pricing.full.sold" data-when="selling" hidden>Paid once. Your money back within 14 days if you ask.</p>
           <ul>
             <li data-t="pricing.f1">Everything in the check-up</li>
@@ -942,16 +981,21 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
   </main>
 
   <footer>
-    <p class="footlinks"><a href="how.html" data-t="nav.how">How it works</a><a href="pricing.html" aria-current="page" data-t="nav.pricing">Pricing</a><a href="faq.html" data-t="nav.faq">FAQ</a></p>
+    <p class="footlinks"><a href="how.html" data-t="nav.how">How it works</a><a href="pricing.html" aria-current="page" data-t="nav.pricing">Pricing</a><a href="faq.html" data-t="nav.faq">FAQ</a><a href="reviews.html" data-t="nav.reviews">Reviews</a></p>
     <span data-t="footer.note">BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest, YouTube or Google.</span> <a href="privacy.html" data-t="footer.privacy">Privacy and email removal</a><span id="terms-link" hidden> <a href="terms.html" data-t="footer.terms">Terms, refunds and legal notice</a></span>
   </footer>
 </div>
 <script>
 const PAGE = "pricing";
-const FULL_FREE = true;
+const FREE_OFFER = true;
+const FREE_SPOTS = 50;
 const PAY_LINK = "";
 const PRICE = "$12";
-const SELLING = !FULL_FREE && !!PAY_LINK;
+const FORM_ENDPOINT = "https://formspree.io/f/xwlbabkl";
+let spotsTaken = null;          // free full reports taken, read from the visit counter; null = not known
+const offer = () => (FREE_OFFER && (spotsTaken == null || spotsTaken < FREE_SPOTS)) ? "free" : PAY_LINK ? "selling" : "waitlist";
+let reviewForm = null;          // set further down, on the reviews page only
+let reviews = null;             // what reviews.json holds
 let LANG = "en";
 let DICT = null;
 const T = (s, vars) => {
@@ -1003,6 +1047,7 @@ const FLAGS = {
   "zh-Hans": field("#DE2910") + starShape(5.2, 5.2, 3.2, "#FFDE00") + starShape(10.4, 2.2, 1.1, "#FFDE00") + starShape(12.4, 4.4, 1.1, "#FFDE00") + starShape(12.4, 7.4, 1.1, "#FFDE00") + starShape(10.4, 9.6, 1.1, "#FFDE00")
 };
 const flagSvg = code => '<svg viewBox="0 0 30 20" aria-hidden="true">' + (FLAGS[code] || FLAGS.en) + "</svg>";
+const ID = (id, english) => (DICT && typeof DICT["@" + id] === "string") ? DICT["@" + id] : english;   // a line of the dictionary by its id
 const langButton = document.getElementById("lang");
 const langMenu = document.getElementById("lang-menu");
 const langItems = {};
@@ -1054,7 +1099,28 @@ function applyStatic() {
   if (document.documentElement.dataset.enTitle == null) document.documentElement.dataset.enTitle = document.title;
   const title = DICT ? DICT["@title." + PAGE] : null;
   document.title = typeof title === "string" ? title : document.documentElement.dataset.enTitle;
-  for (const node of document.querySelectorAll("[data-when]")) node.hidden = (node.dataset.when === "selling") !== SELLING;
+  for (const node of document.querySelectorAll("[data-t-ph]")) {
+    if (node.dataset.enPh == null) node.dataset.enPh = node.getAttribute("placeholder") || "";
+    const text = DICT ? DICT["@" + node.dataset.tPh] : null;
+    node.setAttribute("placeholder", typeof text === "string" ? text : node.dataset.enPh);
+  }
+  const state = offer();
+  for (const node of document.querySelectorAll("[data-when]")) node.hidden = !node.dataset.when.split(" ").includes(state);
+  // "37 of 50 left" once the count is known
+  if (state === "free" && spotsTaken != null) {
+    const left = { n: FREE_SPOTS - spotsTaken, total: FREE_SPOTS };
+    for (const node of document.querySelectorAll("[data-spots='short']")) node.textContent = T(ID("pricing.left", "{n} of {total} left"), left);
+    for (const node of document.querySelectorAll("[data-spots='long']")) {
+      node.hidden = false;
+      node.textContent = "";
+      const words = document.createElement("span");
+      words.textContent = T("{n} of {total} free full reports left", left);
+      const bar = document.createElement("i");
+      bar.style.setProperty("--p", String(left.n / left.total));
+      node.append(words, bar);
+    }
+  } else for (const node of document.querySelectorAll("[data-spots='long']")) node.hidden = true;
+  if (typeof drawReviews === "function") drawReviews();
   fit();
 }
 // a headline or a price never runs past its box: it shrinks until it fits
@@ -1104,6 +1170,83 @@ for (const dt of document.querySelectorAll(".faq dt")) {
   dt.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); dt.click(); } });
 }
 
+// ---- reviews: a form that reaches us, and the reviews we have read and put in reviews.json ----
+reviewForm = document.getElementById("review");
+function starRow(n) {
+  const row = document.createElement("span");
+  row.className = "starrow";
+  row.setAttribute("role", "img");
+  row.setAttribute("aria-label", T(ID("reviews.outof", "{n} out of 5"), { n }));
+  for (let i = 1; i <= 5; i++) { const star = document.createElement("i"); star.textContent = "★"; if (i <= Math.round(n)) star.className = "on"; row.append(star); }
+  return row;
+}
+function drawReviews() {
+  if (!reviewForm) return;
+  for (const input of document.querySelectorAll("#stars input")) input.setAttribute("aria-label", T(ID("reviews.outof", "{n} out of 5"), { n: input.value }));
+  const list = document.getElementById("review-list"), none = document.getElementById("review-none"), avg = document.getElementById("review-avg");
+  list.textContent = "";
+  const shown = Array.isArray(reviews) ? reviews.filter(r => r && typeof r.text === "string" && r.text.trim() && r.stars >= 1 && r.stars <= 5) : [];
+  none.hidden = shown.length > 0;
+  avg.hidden = shown.length === 0;
+  if (!shown.length) return;
+  shown.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const mean = shown.reduce((sum, r) => sum + Number(r.stars), 0) / shown.length;
+  avg.textContent = "";
+  const figure = document.createElement("b");
+  figure.textContent = T(ID("reviews.outof", "{n} out of 5"), { n: (Math.round(mean * 10) / 10).toLocaleString(LANG) });
+  const total = document.createElement("span");
+  total.textContent = "(" + shown.length + ")";
+  avg.append(starRow(mean), figure, total);
+  for (const r of shown) {
+    const card = document.createElement("figure");
+    card.className = "reviewcard";
+    const text = document.createElement("blockquote");
+    text.textContent = r.text.trim();
+    const by = document.createElement("figcaption");
+    let when = "";
+    try { if (r.date) when = new Date(r.date + "T12:00:00").toLocaleDateString(LANG, { year: "numeric", month: "long", day: "numeric" }); } catch (error) {}
+    by.textContent = [String(r.name || "").trim() || ID("reviews.anon", "Anonymous"), when].filter(Boolean).join(" · ");
+    card.append(starRow(Number(r.stars)), text, by);
+    list.append(card);
+  }
+}
+if (reviewForm) {
+  const starInputs = [...document.querySelectorAll("#stars input")];
+  const paint = n => { for (const input of starInputs) input.parentElement.classList.toggle("on", Number(input.value) <= n); };
+  const chosen = () => Number((starInputs.find(input => input.checked) || { value: 0 }).value);
+  for (const input of starInputs) {
+    input.addEventListener("change", () => paint(chosen()));
+    input.parentElement.addEventListener("pointerenter", () => paint(Number(input.value)));
+    input.parentElement.addEventListener("pointerleave", () => paint(chosen()));
+  }
+  const text = document.getElementById("review-text"), name = document.getElementById("review-name"), msg = document.getElementById("review-msg");
+  const say = (words, kind) => { msg.textContent = words; msg.className = "msg" + (kind ? " " + kind : ""); };
+  reviewForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (reviewForm.elements._gotcha.value) return;          // a field people never see: only robots fill it
+    const stars = chosen(), words = text.value.trim();
+    if (!stars) { say(ID("reviews.err.stars", "Choose a rating from 1 to 5."), "err"); starInputs[4].focus(); return; }
+    if (words.length < 3) { say(ID("reviews.err.text", "Write a few words first."), "err"); text.focus(); return; }
+    say(T("Sending..."));
+    let sent = false;
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ type: "review", stars, message: words, name: name.value.trim(), language: LANG })
+      });
+      sent = response.ok;
+    } catch (error) {}
+    if (!sent) { say(T("That did not go through. Check your connection and try again."), "err"); return; }
+    reviewForm.reset();
+    paint(0);
+    say(ID("reviews.thanks", "Thank you. Your review is with us."), "ok");
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "review-sent", title: "review-sent", event: true }); } catch (error) {}
+  });
+  drawReviews();
+  fetch("reviews.json", { cache: "no-store" }).then(r => r.ok ? r.json() : []).then(list => { reviews = list; drawReviews(); }).catch(() => {});
+}
+
 // visit counter (GoatCounter: no cookies, no IP address kept)
 const COUNTER_CODE = "aurl";
 if (COUNTER_CODE) {
@@ -1113,6 +1256,15 @@ if (COUNTER_CODE) {
   counter.src = "https://gc.zgo.at/count.js";
   counter.dataset.goatcounter = "https://" + COUNTER_CODE + ".goatcounter.com/count";
   document.head.append(counter);
+}
+// the free spots are counted for real: the counter knows how many people opened a full report
+if (COUNTER_CODE && FREE_OFFER) {
+  fetch("https://" + COUNTER_CODE + ".goatcounter.com/counter/" + encodeURIComponent("full-report-opened") + ".json", { cache: "no-store" })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      const taken = data ? parseInt(String(data.count).replace(/[^0-9]/g, ""), 10) : NaN;
+      if (Number.isFinite(taken)) { spotsTaken = taken; applyStatic(); }
+    }).catch(() => {});
 }
 </script>
 </body>

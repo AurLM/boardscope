@@ -837,6 +837,14 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
 .more .button { font-size: 18px; padding: 16px 28px; }
 @media (max-width: 900px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .bento { gap: 10px; } .bento > div { padding: 20px 16px; } .bento h3 { font-size: 16.5px; } }
+
+/* how many free full reports are left */
+.spots { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); display: grid; gap: 8px; max-width: 320px; margin-top: 18px; }
+.spots i { display: block; height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--accent) calc(var(--p, 1) * 100%), var(--line) 0); }
+[dir="rtl"] .spots i { background: linear-gradient(to left, var(--accent) calc(var(--p, 1) * 100%), var(--line) 0); }
+.more .spots { margin: 22px auto 0; text-align: center; }
+.gate .unlock .spots { margin-top: 18px; font-size: 13px; }
+@media print { .spots { display: none; } }
 </style>
 </head>
 <body>
@@ -856,6 +864,7 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
       <a href="how.html" data-t="nav.how">How it works</a>
       <a href="pricing.html" data-t="nav.pricing">Pricing</a>
       <a href="faq.html" data-t="nav.faq">FAQ</a>
+      <a href="reviews.html" data-t="nav.reviews">Reviews</a>
     </nav>
     <div class="bar-end">
       <a class="status go" href="#drop" data-t="more.button">Drop my file</a>
@@ -966,13 +975,14 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
 
     <section class="block more">
       <h2 id="more-title" data-t="more.title">The full report is free for the first 50 people.</h2>
+      <p class="spots" id="more-spots" hidden></p>
       <p class="intro" id="more-intro" data-t="more.intro">Drop your file, leave your email under the short report, and the full one opens at once, with all your content ideas and their AI prompts. After the first 50, it is planned at $12, paid once.</p>
       <p class="intro"><a class="button" href="#drop" data-t="more.button">Drop my file</a></p>
     </section>
   </main>
 
   <footer>
-    <p class="footlinks"><a href="how.html" data-t="nav.how">How it works</a><a href="pricing.html" data-t="nav.pricing">Pricing</a><a href="faq.html" data-t="nav.faq">FAQ</a></p>
+    <p class="footlinks"><a href="how.html" data-t="nav.how">How it works</a><a href="pricing.html" data-t="nav.pricing">Pricing</a><a href="faq.html" data-t="nav.faq">FAQ</a><a href="reviews.html" data-t="nav.reviews">Reviews</a></p>
     <span data-t="footer.note">BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest, YouTube or Google.</span> <a href="privacy.html" data-t="footer.privacy">Privacy and email removal</a><span id="terms-link" hidden> <a href="terms.html" data-t="footer.terms">Terms, refunds and legal notice</a></span>
   </footer>
 </div>
@@ -2741,13 +2751,30 @@ function withLink(node, sentence, link) {
   else node.append(sentence.slice(0, at), link, sentence.slice(at + 6));
 }
 
-// Set this to false once the 50 free full reports are gone.
-const FULL_FREE = true;
+// The free offer: the first FREE_SPOTS people who open a full report get it free.
+// Set FREE_OFFER to false to close it by hand, whatever the count says.
+const FREE_OFFER = true;
+const FREE_SPOTS = 50;
 // The payment page (a Stripe Payment Link). While it is empty nothing is sold.
 // In Stripe the link must send the buyer back to https://boardscope.org/?paid={CHECKOUT_SESSION_ID}
 const PAY_LINK = "";
 const PRICE = "$12";
-const SELLING = !FULL_FREE && !!PAY_LINK;
+// How many free full reports are taken. The page reads it from the visit counter (the "full-report-opened" step).
+// null = not known (counter switched off, blocked or out of reach): the page then says "first 50" with no number.
+let spotsTaken = null;
+let FULL_FREE = FREE_OFFER;                    // true while free full reports are left
+let SELLING = !FULL_FREE && !!PAY_LINK;        // neither free nor sold = a waiting list
+const spotsLeft = () => spotsTaken == null ? null : Math.max(0, FREE_SPOTS - spotsTaken);
+// "37 of 50 free full reports left", with a thin bar
+function fillSpots(node) {
+  const left = spotsLeft();
+  node.textContent = "";
+  node.append(el("span", "", T("{n} of {total} free full reports left", { n: N(left), total: N(FREE_SPOTS) })));
+  const bar = el("i");
+  bar.style.setProperty("--p", String(left / FREE_SPOTS));
+  node.append(bar);
+  return node;
+}
 
 const fullSection = document.getElementById("full");
 let current = null;          // the report of the visitor's own file
@@ -2803,6 +2830,11 @@ function unlockBox(isSample, report) {
     const line = el("p");
     line.append(go);
     box.append(line);
+    const ask = el("p", "fine");
+    const review = el("a", "", T("How was it? Leave a review"));
+    review.href = "reviews.html";
+    ask.append(review);
+    box.append(ask);
     return box;
   }
   if (SELLING) {
@@ -2827,6 +2859,7 @@ function unlockBox(isSample, report) {
   box.append(el("p", "", FULL_FREE
     ? T("Free for the first 50 people. {adds} It opens as soon as you leave your email.", { adds })
     : T("The 50 free full reports are gone. Leave your email and you get one message when the paid version opens.")));
+  if (FULL_FREE && spotsLeft() != null) box.append(fillSpots(el("p", "spots")));
   const form = el("form");
   form.noValidate = true;
   const label = el("label", "", T("Your email"));
@@ -2841,6 +2874,7 @@ function unlockBox(isSample, report) {
   const fine = el("p", "fine");
   const link = el("a", "", T("Remove it any time"));
   link.href = "privacy.html#remove";
+  if (FULL_FREE) fine.append(T("We write to you twice at most: once to ask how it went, once when it goes on sale."), " ");
   withLink(fine, T("Stored with Formspree, the form service this page uses. No newsletter, never sold. {link}."), link);
   const msg = el("p", "msg");
   msg.setAttribute("role", "status");
@@ -2867,6 +2901,7 @@ function unlockBox(isSample, report) {
       return;
     }
     unlocked = true;
+    if (spotsTaken != null) spotsTaken++;
     count(saved ? "full-report-opened" : "full-report-opened-email-not-saved");
     try { localStorage.setItem("boardscope-full", "1"); } catch (error) {}
     render(current, false);
@@ -3812,7 +3847,21 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) open
 // setLang calls this again after each change of language, once the fixed texts of the page are back in place.
 function relabelOffer() {
   if (cameBackPaid) writePaidNote();
-  if (!SELLING) return;
+  const spots = document.getElementById("more-spots");
+  spots.hidden = !(FULL_FREE && spotsLeft() != null);
+  if (!spots.hidden) fillSpots(spots);
+  if (FULL_FREE) {   // back to the words of the free offer, in the language of the page
+    for (const id of ["more-title", "more-intro"]) {
+      const node = document.getElementById(id), text = DICT ? DICT["@" + node.dataset.t] : null;
+      if (typeof text === "string") node.innerHTML = text; else if (node.dataset.en != null) node.innerHTML = node.dataset.en;
+    }
+    return;
+  }
+  if (!SELLING) {   // the free reports are gone and nothing is sold yet: a waiting list
+    document.getElementById("more-title").textContent = T("All 50 free reports are taken.");
+    document.getElementById("more-intro").textContent = T("Drop your file for the free check-up. Leave your email under it and you get one message when the full report goes on sale.");
+    return;
+  }
   document.getElementById("offer-lede").hidden = false;
   document.getElementById("offer-lede").textContent = T("The short report is free and asks for nothing. The full report is {price}, paid once, with no subscription. Your file is read in your browser and is never uploaded.", { price: PRICE });
   document.getElementById("more-title").textContent = T("The full report: {price}, paid once.", { price: PRICE });
@@ -3834,6 +3883,27 @@ if (COUNTER_CODE) {
   counter.dataset.goatcounter = "https://" + COUNTER_CODE + ".goatcounter.com/count";
   document.head.append(counter);
 }
+
+// The free spots are counted for real: the visit counter knows how many people opened a full report.
+// It answers only if "Allow adding visitor counts on your website" is ticked in GoatCounter's settings.
+function setSpots(taken) {
+  spotsTaken = taken;
+  FULL_FREE = FREE_OFFER && taken < FREE_SPOTS;
+  SELLING = !FULL_FREE && !!PAY_LINK;
+  relabelOffer();
+  // the box under the report follows, unless the visitor is typing in it
+  if (current && document.body.classList.contains("reporting") && !isOpen() && !gate.contains(document.activeElement)) fillGate(current);
+}
+async function readSpots() {
+  if (!COUNTER_CODE || !FREE_OFFER) return;
+  try {
+    const response = await fetch("https://" + COUNTER_CODE + ".goatcounter.com/counter/" + encodeURIComponent("full-report-opened") + ".json", { cache: "no-store" });
+    if (!response.ok) return;
+    const taken = parseInt(String((await response.json()).count).replace(/[^0-9]/g, ""), 10);
+    if (Number.isFinite(taken)) setSpots(taken);
+  } catch (error) {}
+}
+readSpots();
 
 // ---- small interactions ----
 backButton.addEventListener("click", () => openPage(() => sampleButton.click()));
