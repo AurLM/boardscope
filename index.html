@@ -4181,7 +4181,8 @@ async function readSpots() {
   if (!COUNTER_CODE || !FREE_OFFER) return;
   try {
     const response = await fetch("https://" + COUNTER_CODE + ".goatcounter.com/counter/" + encodeURIComponent("full-report-opened") + ".json", { cache: "no-store" });
-    if (!response.ok) return;
+    // GoatCounter answers 404, with a count of zero, for an event nobody has sent yet
+    if (!response.ok && response.status !== 404) return;
     const taken = parseInt(String((await response.json()).count).replace(/[^0-9]/g, ""), 10);
     if (Number.isFinite(taken)) setSpots(taken);
   } catch (error) {}

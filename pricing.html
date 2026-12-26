@@ -1330,7 +1330,7 @@ if (COUNTER_CODE) {
 // the free spots are counted for real: the counter knows how many people opened a full report
 if (COUNTER_CODE && FREE_OFFER) {
   fetch("https://" + COUNTER_CODE + ".goatcounter.com/counter/" + encodeURIComponent("full-report-opened") + ".json", { cache: "no-store" })
-    .then(response => response.ok ? response.json() : null)
+    .then(response => response.ok || response.status === 404 ? response.json() : null)   // 404 = a count of zero
     .then(data => {
       const taken = data ? parseInt(String(data.count).replace(/[^0-9]/g, ""), 10) : NaN;
       if (Number.isFinite(taken)) { spotsTaken = taken; applyStatic(); }
