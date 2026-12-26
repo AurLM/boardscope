@@ -721,6 +721,13 @@ const fileInput = document.getElementById("file");
 const dropMsg = document.getElementById("drop-msg");
 const sampleButton = document.getElementById("show-sample");
 
+// counts one step of the visit (a name only, never anything from the file)
+function count(name) {
+  try {
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true });
+  } catch (error) {}
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -816,6 +823,7 @@ function unlockBox(isSample) {
       return;
     }
     unlocked = true;
+    count(saved ? "full-report-opened" : "full-report-opened-email-not-saved");
     try { localStorage.setItem("boardscope-full", "1"); } catch (error) {}
     render(current, false);
     renderFull(current);
@@ -861,7 +869,7 @@ function renderFull(report) {
   if (report.range) titles.append(el("p", "full-range", report.range.replace(/\s*-\s*(?=\d{4})/, " to ")));
   const print = el("button", "quiet no-print", "Print or save as PDF");
   print.type = "button";
-  print.addEventListener("click", () => window.print());
+  print.addEventListener("click", () => { count("print-clicked"); window.print(); });
   head.append(titles, print);
   fullSection.append(head);
   const grid = el("div", "full-grid");
@@ -1035,6 +1043,7 @@ async function readFile(file) {
     const report = analyze(readExport(text));
     current = report;
     failures = 0;
+    count("file-dropped");
     render(report, false);
     if (unlocked && FULL_FREE) renderFull(report); else fullSection.hidden = true;
     sampleButton.hidden = false;
@@ -1044,6 +1053,7 @@ async function readFile(file) {
       : "Your short report is ready. The full one is one step away, at the foot of the report.", "ok");
     if (window.matchMedia("(max-width: 900px)").matches) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
+    count("file-not-recognised");
     say(dropMsg, "This does not look like a Pinterest Analytics export. In Pinterest, go to Analytics, Overview, then Export, and drop that file here.", "err");
   }
 }
@@ -1062,6 +1072,19 @@ window.addEventListener("dragover", event => event.preventDefault());
 window.addEventListener("drop", event => event.preventDefault());
 
 showSample();
+
+// Visit counter (GoatCounter: no cookies, no IP address kept, nothing about the file).
+// Put the site code here to switch it on. While it is empty, nothing is counted.
+const COUNTER_CODE = "aurl";
+const arrivedFrom = new URLSearchParams(location.search).get("utm_source") || "";
+if (COUNTER_CODE) {
+  window.goatcounter = { path: location.pathname, referrer: arrivedFrom || document.referrer };
+  const counter = document.createElement("script");
+  counter.async = true;
+  counter.src = "https://gc.zgo.at/count.js";
+  counter.dataset.goatcounter = "https://" + COUNTER_CODE + ".goatcounter.com/count";
+  document.head.append(counter);
+}
 
 // Pinterest adds "?utm_source=..." to the links it opens. Take it out of the address bar.
 if (/[?&]utm_/.test(location.search)) {
