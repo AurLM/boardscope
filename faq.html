@@ -220,6 +220,8 @@ button.quiet { background: transparent; color: var(--ink); border: 1.5px solid v
 .findings { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 1.4; }
 .findings li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: start; overflow-wrap: anywhere; }
 .chip { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; text-align: center; border-radius: 4px; padding: 3px 0; margin-top: 1px; border: 1px solid currentColor; }
+html:not([lang="en"]) .findings li { grid-template-columns: 70px minmax(0, 1fr); }
+html[lang="fr"] .findings li { grid-template-columns: 80px minmax(0, 1fr); }
 .chip.fix { color: var(--bad); }
 .chip.keep { color: var(--good); }
 .chip.watch { color: var(--warn); }
@@ -328,6 +330,34 @@ tr.weak td { color: var(--muted); }
 .bars.week { margin-top: 16px; }
 .bars.week li { grid-template-columns: 96px minmax(0, 1fr) 64px; }
 .bars.week li:not(.top) .fill { background: var(--muted); }
+.bars.hits li { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) 52px; }
+.verdict { margin-top: 14px; font-weight: 600; max-width: 62ch; }
+.bars.hits ~ .fine { margin-top: 14px; }
+
+/* ---- the closed full report: real titles, and blurred shapes that hold nothing ---- */
+.full.locked .full-lede { margin-top: 14px; max-width: 40em; color: var(--muted); }
+.full.locked .card { cursor: pointer; }
+.veil { position: relative; margin-top: 18px; }
+.veil-in { overflow: hidden; padding: 8px 4px; opacity: .62; -webkit-filter: blur(6px); filter: blur(6px); pointer-events: none; }
+.veil i { display: block; height: 11px; border-radius: 4px; background: var(--ink); }
+.veil i.hot { background: var(--accent); }
+.veil .line { display: flex; gap: 7px; margin-top: 13px; }
+.veil .line.big i { height: 20px; }
+.veil .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.veil .row { display: flex; align-items: center; gap: 18px; margin-top: 15px; }
+.veil .row > .name { flex: 0 0 32%; }
+.veil .row > .bar-of { flex: 1; }
+.veil .box { margin-top: 20px; padding: 6px 16px 18px; border: 2px solid var(--ink); border-radius: 10px; }
+.veil .lock { position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.veil .lock svg { width: 24px; height: 24px; fill: none; stroke: var(--bg); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.full.locked .open-all { margin-top: 34px; text-align: center; }
+.full.locked .open-all button { font-size: 20px; padding: 18px 30px; }
+@media (max-width: 560px) {
+  .veil .cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .veil .cols > div:nth-child(3) { display: none; }
+  .full.locked .open-all button { width: 100%; }
+}
+@media print { .full.locked { display: none; } }
 .card .findings, .card .todo { margin-top: 14px; }
 .full-foot { margin-top: 24px; font-size: 14px; color: var(--muted); }
 a.button { text-decoration: none; }
@@ -349,6 +379,8 @@ a { color: var(--accent); }
   .wrap { padding: 0 16px; }
   .sheet { padding: 28px 18px 22px; }
   .bars li { grid-template-columns: 104px minmax(0, 1fr) 38px; }
+  .bars.hits li { grid-template-columns: minmax(0, 1fr) 48px; row-gap: 3px; }
+  .bars.hits .name { grid-column: 1 / -1; }
   form button { width: 100%; }
 }
 
@@ -664,6 +696,7 @@ h1 { font-size: clamp(52px, 7.4vw, 104px); line-height: .9; letter-spacing: -.04
 [dir="rtl"] .back::before { content: "\2192"; }
 .gate { position: sticky; top: 92px; align-self: start; min-width: 0; }
 .gate[hidden] { display: none; }
+.gate, .full { scroll-margin-top: 92px; }
 .gate > * { animation: rise .7s cubic-bezier(.2, .9, .2, 1) both; }
 .gate > *:nth-child(2) { animation-delay: .08s; }
 .gate > *:nth-child(3) { animation-delay: .16s; }
