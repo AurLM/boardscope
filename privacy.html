@@ -11,9 +11,7 @@
 <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
 <style>:root{--bg: #E8ECF3;--sheet: #FFFFFF;--ink: #131A2E;--muted: #56607A;--line: #C9D0DF;--accent: #2B45F5;--accent-ink: #FFFFFF;--good: #12805A;--bad: #C2334A;--display: "Bricolage Grotesque","Arial Narrow",Arial,sans-serif;--body: "Schibsted Grotesk","Segoe UI",Helvetica,Arial,sans-serif;--mono: "Spline Sans Mono","Cascadia Mono",Consolas,monospace}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg: #0E1322;--sheet: #182037;--ink: #E9EDF8;--muted: #9AA5C2;--line: #2E395A;--accent: #8898FF;--accent-ink: #0E1322;--good: #4FD1A1;--bad: #FF8296;color-scheme: dark}}:root[data-theme="dark"]{--bg: #0E1322;--sheet: #182037;--ink: #E9EDF8;--muted: #9AA5C2;--line: #2E395A;--accent: #8898FF;--accent-ink: #0E1322;--good: #4FD1A1;--bad: #FF8296;color-scheme: dark}*{box-sizing: border-box}html{-webkit-text-size-adjust: 100%}body{margin: 0;background: var(--bg);color: var(--ink);font-family: var(--body);font-size: 17px;line-height: 1.6}.wrap{max-width: 760px;margin: 0 auto;padding: 0 24px}a{color: var(--accent)}:focus-visible{outline: 3px solid var(--accent);outline-offset: 3px;border-radius: 4px}.bar{padding: 22px 0}.wordmark{font-family: var(--display);font-weight: 800;font-size: 22px;letter-spacing: -.02em;display: inline-flex;align-items: center;gap: 9px;color: var(--ink);text-decoration: none}.wordmark b{color: var(--accent);font-weight: inherit}.logo{height: 46px;width: auto;flex: none;fill: none;stroke: var(--ink);stroke-width: 38;stroke-linejoin: round}h1,h2{font-family: var(--display);text-wrap: balance;margin: 0}h1{font-weight: 800;font-size: clamp(36px,6vw,56px);line-height: 1;letter-spacing: -.03em;margin-top: 28px}.date{font-family: var(--mono);font-size: 12.5px;letter-spacing: .05em;text-transform: uppercase;color: var(--muted);margin-top: 16px}.short{margin-top: 30px;padding: 22px 24px;background: var(--sheet);border: 1px solid var(--line);border-radius: 8px}.short ul{margin: 8px 0 0;padding-left: 1.1em;display: grid;gap: 6px}h2{font-weight: 700;font-size: 24px;letter-spacing: -.02em;margin-top: 44px}p{margin: 12px 0 0;max-width: 40em}form{margin-top: 20px;max-width: 520px;display: grid;gap: 12px}label{font-size: 14px;font-weight: 700;display: grid;gap: 8px}input,textarea{font: inherit;font-weight: 400;color: var(--ink);background: var(--sheet);border: 1.5px solid var(--ink);border-radius: 10px;padding: 13px 16px;width: 100%}textarea{min-height: 90px;resize: vertical}button{font: inherit;font-weight: 700;cursor: pointer;justify-self: start;color: var(--accent-ink);background: var(--accent);border: 0;border-radius: 10px;padding: 14px 22px}.msg{font-size: 15px;font-weight: 700;min-height: 1.5em;margin: 0}.msg.ok{color: var(--good)}.msg.err{color: var(--bad)}footer{border-top: 1px solid var(--line);margin-top: 64px;padding: 26px 0 40px;font-size: 14px;color: var(--muted)}</style>
 </head>
 <body>
@@ -53,13 +51,13 @@
 
     <h2>If you left your email before accounts existed</h2>
     <p>Until 27 December 2026 the full report was opened with an email address alone, and once the free full reports are gone you can leave your address to hear about the paid version. We use such an address for two things at most: to write to you once and ask what you thought of the report, and to tell you once when the full report goes on sale. It is not sold, not shared and not added to a newsletter.</p>
-    <p>The address is stored by Formspree, the form service this site uses, which is based in the United States. We keep it until you ask us to remove it, and for 12 months at most.</p>
+    <p>The address is stored in BoardScope's own database, at Cloudflare, like the accounts. We keep it until you ask us to remove it, and for 12 months at most: after that it is erased automatically. Addresses left in December 2026 may instead be stored by Formspree, a form service based in the United States, under the same limits.</p>
     <p>Once the full report is open, the page notes that on your own device, so you are not asked again. That note stays in your browser and is not sent anywhere.</p>
     <p>The legal basis is your consent, which you can withdraw at any time with the form below.</p>
 
     <h2>Your BoardScope account</h2>
     <p>An account holds your email address, a scrambled fingerprint of your password from which the password cannot be read, the date it was created, whether your full report is open, the name and picture you choose to add, and the list of your last 50 reports: the date and the platform, and for a file its name and score. For Pinterest, the list holds only that a report was made that day, and none of your numbers. Your password itself is scrambled in your browser and never reaches us. We use your email address to sign you in and to send you a link if you forget your password, and for nothing else.</p>
-    <p>To stop people guessing passwords, we count sign-in attempts for up to one day, using scrambled forms of the email address and of the IP address. You stay signed in for 30 days at most, through a key kept in your browser.</p>
+    <p>To stop people guessing passwords, we count sign-in attempts and forms sent for up to one day, using scrambled forms of the email address and of the IP address. You stay signed in for 30 days at most, through a key kept in your browser.</p>
     <p>Accounts are stored by Cloudflare, the company that runs our small server and its database. The legal basis is the service you ask for when you create the account. You can delete your account yourself, from your profile: everything it holds is erased at once.</p>
 
     <h2 id="comparison">The comparison between creators</h2>
@@ -70,7 +68,7 @@
     <p>Pinterest numbers are never part of this comparison.</p>
 
     <h2>Reviews</h2>
-    <p>If you write a review, we receive what you typed: your rating, your words and the first name you chose to give, with the language of the page. No email address is asked. We read each review and may show it on the reviews page, unedited, with that first name. To have yours taken down, use the form below. Reviews are stored by Formspree like the email addresses.</p>
+    <p>If you write a review, we receive what you typed: your rating, your words and the first name you chose to give, with the language of the page. No email address is asked. We read each review and may show it on the reviews page, unedited, with that first name. To have yours taken down, use the form below. Reviews are stored in the same database at Cloudflare, until you ask us to remove yours. Those sent in December 2026 may be at Formspree.</p>
 
     <h2>Paying for the full report</h2>
     <p>This applies once the full report is on sale. The payment is taken by Stripe, a payment company, on its own page. BoardScope never sees your card number. Stripe passes us your email address, the amount and your country, which we keep for our accounts as the law requires.</p>
@@ -80,7 +78,7 @@
     <p>We count how many people open the page, how many drop a file or a video, how many create an account, how many start connecting a Pinterest account and how many succeed, how many of those videos could not be read, how many save a storyboard, how many open the full report (that number is shown on the site as the count of free full reports left), how many send a review, how many go to the payment page, how many copy a prompt and how many click to join the comparison between creators. This is done with GoatCounter, a counting service that sets no cookies, does not keep your IP address and cannot tell who you are. Nothing from your file is counted, only the fact that a file was dropped. The prompts are written inside your browser and BoardScope sends nothing to any AI. The totals are stored on GoatCounter's servers in Germany and Finland.</p>
 
     <h2>Other services this site relies on</h2>
-    <p>The site is hosted on GitHub Pages, and its typefaces are loaded from Google Fonts. Like any web host, both receive your IP address when your browser asks for the page. We have no access to those records and we do not use them.</p>
+    <p>The site is hosted on GitHub Pages. Like any web host, it receives your IP address when your browser asks for the page. We have no access to those records and we do not use them. The typefaces come with the site: nothing is asked from Google.</p>
 
     <h2>Connecting a Pinterest account</h2>
     <p>You sign in on Pinterest's own page, and BoardScope never sees your password. It asks for read-only access to your account name, your boards, your pins and their statistics, and it uses them once, to build your report. They pass through a small server that we run on Cloudflare, which hands them to your browser and keeps nothing.</p>
@@ -109,7 +107,7 @@
   </footer>
 </div>
 
-<script>const FORM_ENDPOINT="https://formspree.io/f/xwlbabkl";const form=document.getElementById("request");const email=document.getElementById("email");const note=document.getElementById("note");const msg=document.getElementById("request-msg");function say(text,kind){msg.textContent=text;msg.className="msg"+(kind?" "+kind:"");}
+<script>const FORM_ENDPOINT="https://boardscope.boardscope.workers.dev/write";const form=document.getElementById("request");const email=document.getElementById("email");const note=document.getElementById("note");const msg=document.getElementById("request-msg");function say(text,kind){msg.textContent=text;msg.className="msg"+(kind?" "+kind:"");}
 form.addEventListener("submit",async(event)=>{event.preventDefault();const value=email.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){say("That email address looks incomplete. Check it and try again.","err");email.focus();return;}
 say("Sending...");try{const response=await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:value,type:"privacy request",message:note.value.trim()})});if(!response.ok)throw new Error("bad status");form.reset();say("Request sent. It will be handled within 30 days.","ok");}catch(error){say("That did not go through. Check your connection and try again.","err");}});</script>
 </body>
