@@ -6,7 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BoardScope privacy</title>
 <meta name="description" content="What BoardScope does with your Pinterest or YouTube file and your email address, in plain words.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='220' fill='%232B45F5'/%3E%3Cg transform='translate(512 512) scale(.64) translate(-382 -572)'%3E%3Cpath fill='white' fill-rule='evenodd' d='M0 0H240A240 240 0 0 1 240 480H0ZM0 380H310A310 310 0 0 1 310 1000H0Z'/%3E%3Crect width='160' height='1000' fill='white'/%3E%3Ccircle cx='310' cy='690' r='150' fill='%232B45F5'/%3E%3Cpath d='M549 929L726 1106' stroke='white' stroke-width='112'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -34,7 +37,7 @@
       <strong>The short version</strong>
       <ul>
         <li>Your Pinterest or YouTube file, and any video you drop, are read inside your browser. They are never sent to us.</li>
-        <li>We keep two things about you, and only if you give them: your email address, and a review if you write one.</li>
+        <li>We keep at most three things about you, and only if you give them: your email address, a fingerprint of your BoardScope password if you create an account, and a review if you write one.</li>
         <li>There are no ads and no cookies. Visits are counted without identifying anyone.</li>
       </ul>
     </div>
@@ -53,6 +56,11 @@
     <p>Once the full report is open, the page notes that on your own device, so you are not asked again. That note stays in your browser and is not sent anywhere.</p>
     <p>The legal basis is your consent, which you can withdraw at any time with the form below.</p>
 
+    <h2>Your BoardScope account</h2>
+    <p>Accounts are being tested and are not open to everyone yet. An account holds your email address, a scrambled fingerprint of your password from which the password cannot be read, the date it was created, and whether your full report is open. Your password itself is scrambled in your browser and never reaches us. We use your email address to sign you in and to send you a link if you forget your password, and for nothing else.</p>
+    <p>To stop people guessing passwords, we count sign-in attempts for up to one day, using scrambled forms of the email address and of the IP address. You stay signed in for 30 days at most, through a key kept in your browser.</p>
+    <p>Accounts are stored by Cloudflare, the company that runs our small server and its database. The legal basis is the service you ask for when you create the account. You can delete your account yourself, from the "My account" window: everything it holds is erased at once.</p>
+
     <h2>Reviews</h2>
     <p>If you write a review, we receive what you typed: your rating, your words and the first name you chose to give, with the language of the page. No email address is asked. We read each review and may show it on the reviews page, unedited, with that first name. To have yours taken down, use the form below. Reviews are stored by Formspree like the email addresses.</p>
 
@@ -61,14 +69,15 @@
     <p>After you pay, your browser keeps the payment reference so the full report stays open. That reference stays on your device.</p>
 
     <h2>Counting visits</h2>
-    <p>We count how many people open the page, how many drop a file or a video, how many connect a Pinterest account, how many of those videos could not be read, how many save a storyboard, how many open the full report (that number is shown on the site as the count of free full reports left), how many send a review, how many go to the payment page and how many copy a prompt. This is done with GoatCounter, a counting service that sets no cookies, does not keep your IP address and cannot tell who you are. Nothing from your file is counted, only the fact that a file was dropped. The prompts are written inside your browser and BoardScope sends nothing to any AI. The totals are stored on GoatCounter's servers in Germany and Finland.</p>
+    <p>We count how many people open the page, how many drop a file or a video, how many create an account, how many start connecting a Pinterest account and how many succeed, how many of those videos could not be read, how many save a storyboard, how many open the full report (that number is shown on the site as the count of free full reports left), how many send a review, how many go to the payment page and how many copy a prompt. This is done with GoatCounter, a counting service that sets no cookies, does not keep your IP address and cannot tell who you are. Nothing from your file is counted, only the fact that a file was dropped. The prompts are written inside your browser and BoardScope sends nothing to any AI. The totals are stored on GoatCounter's servers in Germany and Finland.</p>
 
     <h2>Other services this site relies on</h2>
     <p>The site is hosted on GitHub Pages, and its typefaces are loaded from Google Fonts. Like any web host, both receive your IP address when your browser asks for the page. We have no access to those records and we do not use them.</p>
 
     <h2>Connecting a Pinterest account</h2>
     <p>This is being tested and is not open to everyone yet. You sign in on Pinterest's own page, and BoardScope never sees your password. It asks for read-only access to your account name, your boards, your pins and their statistics, and it uses them once, to build your report. They pass through a small server that we run on Cloudflare, which hands them to your browser and keeps nothing.</p>
-    <p>BoardScope does not post, edit or delete anything on your account. It does not keep your Pinterest data or the access key after the report is built, and it does not sell or share them. You can remove the access at any time in your Pinterest settings, in the list of apps you have approved.</p>
+    <p>So that you do not have to connect again each time, Pinterest gives an access key. We lock it and leave it in your own browser, where it works only with your BoardScope account. It is not stored on our server. You can remove it from the "My account" window.</p>
+    <p>BoardScope does not post, edit or delete anything on your account. Its server does not keep your Pinterest data or the access key after the report is built, and it does not sell or share them. You can remove the access at any time in your Pinterest settings, in the list of apps you have approved.</p>
 
     <h2>Your rights</h2>
     <p>You can ask to see, correct or delete what we hold about you, which is at most your email address and your review. If you live in the European Union you can also complain to your data protection authority. In France that is the CNIL.</p>
