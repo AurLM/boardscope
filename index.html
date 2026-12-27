@@ -890,6 +890,42 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
 @media (max-width: 900px) { .roadmap { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .bento { gap: 10px; } .bento > div { padding: 20px 16px; } .bento h3 { font-size: 16.5px; } }
 
+/* the video check */
+.dropvideo { margin-top: 12px; }
+.videodrop { position: relative; margin-top: 18px; border: 1.5px dashed var(--line); border-radius: 14px; padding: 26px 20px; text-align: center; transition: border-color .2s ease, background .2s ease; }
+.videodrop:hover, .videodrop.over { border-color: var(--accent); }
+.videodrop.over { background: rgba(var(--accent-rgb), .08); }
+.videodrop input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.videodrop input:focus-visible + .button { outline: 3px solid var(--accent); outline-offset: 3px; }
+.videodrop .busy { opacity: .5; pointer-events: none; }
+.videodrop .msg:empty { display: none; }
+.videoout > .card { border: 0; padding: 0; margin-top: 34px; background: none; box-shadow: none; }
+.videoout > .score-card { margin-top: 26px; }
+.videoout > .ideas { margin-top: 30px; }
+.which { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 22px; font-weight: 600; font-size: 15px; }
+.which select { font: inherit; font-weight: 500; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; max-width: 100%; min-width: 0; }
+.shotwrap { position: relative; margin-top: 20px; }
+.shotline { display: flex; gap: 2px; height: 26px; border-radius: 7px; overflow: hidden; }
+.shotline i { flex: 1 1 0; min-width: 0; background: rgba(var(--accent-rgb), .85); }
+.shotline .b { background: rgba(var(--accent-rgb), .5); }
+.shotline .dark { background: var(--ink); opacity: .28; }
+.shotwrap .stop { position: absolute; top: -7px; bottom: -7px; width: 3px; margin-left: -1px; border-radius: 3px; background: var(--ink); }
+.leave { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 24px; }
+.leave p { margin-top: 8px; color: var(--muted); }
+.leave .frame canvas { display: block; width: 110px; height: auto; border-radius: 10px; }
+.lead { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.lead figure { margin: 0; min-width: 0; }
+.lead canvas { display: block; width: 100%; height: auto; border-radius: 10px; }
+.lead figcaption { margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.side { margin-top: 30px; }
+.card .label { margin-top: 26px; }
+.leave p + p { margin-top: 6px; }
+.story { margin-top: 24px; }
+.story canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
+.story-save { margin-top: 16px; }
+@media (max-width: 560px) { .lead { grid-template-columns: repeat(3, minmax(0, 1fr)); } .leave { gap: 14px; } .leave .frame canvas { width: 84px; } .story { overflow-x: auto; } .story canvas { width: 640px; max-width: none; } }
+@media print { .videodrop, .which { display: none; } }
+
 /* how many free full reports are left */
 .spots { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); display: grid; gap: 8px; max-width: 320px; margin-top: 18px; }
 .spots i { display: block; height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--accent) calc(var(--p, 1) * 100%), var(--line) 0); }
@@ -964,10 +1000,11 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
         <div class="drop" id="drop">
           <strong id="drop-title">Drop your Pinterest export here</strong>
           <div class="row">
-            <input id="file" type="file" accept=".csv,.zip,text/csv,application/zip">
+            <input id="file" type="file" accept=".csv,.zip,text/csv,application/zip,video/*,.mp4,.mov,.webm,.m4v">
             <label class="button" for="file" data-t="drop.choose">Choose a file</label>
             <button type="button" class="quiet" id="show-sample" data-t="drop.sample" hidden>Show the sample again</button>
           </div>
+          <p class="fine dropvideo" data-t="drop.video">Or drop one of your videos: its opening, light, cuts and sound get checked.</p>
           <details class="howto"><summary data-t="drop.how">Where do I find my file?</summary><p class="fine" id="how">To get the file: open Pinterest on a computer, go to Analytics, then Overview, and click Export.</p></details>
           <p class="msg" id="drop-msg" role="status" aria-live="polite"></p>
         </div>
@@ -1002,6 +1039,10 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
     <section class="block">
       <h2 data-t="bento.title">One file in. Everything out.</h2>
       <div class="bento">
+        <div class="tick b2">
+          <h3 data-t="bento.video.h">Your video, checked shot by shot</h3>
+          <p data-t="bento.video.p">The first 3 seconds, the light, the cuts, the framing, the sound: what is wrong, at which second, and how to repair it.</p>
+        </div>
         <div class="tick b2 blue">
           <div class="wheel" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="43"/><circle class="arc" cx="50" cy="50" r="43" style="stroke-dasharray:270.18;stroke-dashoffset:270.18" data-to="60.04"/></svg><div class="num">&#10003;</div></div>
           <h3 data-t="bento.score.h">A score you can act on</h3>
@@ -1040,10 +1081,6 @@ button:active, .button:active { transform: translateY(1px); box-shadow: none; }
         <div class="tick b2">
           <h3 data-t="bento.private.h">Your file stays with you</h3>
           <p data-t="bento.private.p">The report is worked out inside your browser. Nothing is uploaded, and no password or access to your account is asked for.</p>
-        </div>
-        <div class="tick b2">
-          <h3 data-t="bento.print.h">Yours to keep</h3>
-          <p data-t="bento.print.p">Print the full report or save it as a PDF. There is no subscription and no monthly fee.</p>
         </div>
       </div>
     </section>
@@ -1601,6 +1638,7 @@ function analyze(data) {
 // YouTube Studio, Advanced mode, "Export current view" gives a .zip with three files.
 // "Table data.csv" has one row per video; "Totals.csv" has the views of each day.
 
+const SHORT_MAX = 180;         // YouTube takes videos of up to 3 minutes as Shorts
 const YT_STOP = new Set(("video videos short shorts part episode vlog what why when this that you are was were ever not can will " +
   "have has its out all one two day days get got just like about than them they here there into over under full official use").split(" "));
 
@@ -1797,13 +1835,14 @@ function readYouTube(tableText, totalsText) {
   const time = v => { v = plainDigits(v).trim(); return v.includes(":") ? v.split(":").reduce((t, part) => t * 60 + num(part), 0) : num(v); };
   const data = {
     videos: [], total: null, daily: [], range: "", guessed: col.guessed || [],
-    has: { ctr: "ctr" in col && "imp" in col, subs: "subs" in col, dur: "dur" in col, watched: "apv" in col || ("avd" in col && "dur" in col) }
+    has: { ctr: "ctr" in col && "imp" in col, subs: "subs" in col, dur: "dur" in col, watched: "apv" in col || ("dur" in col && ("avd" in col || "watch" in col)) }
   };
   for (const r of body) {
     const row = {
       id: get(r, "id"), title: get(r, "title"), views: n.views(get(r, "views")), watch: n.watch(get(r, "watch")), subs: n.subs(get(r, "subs")),
       imp: n.imp(get(r, "imp")), ctr: n.ctr(get(r, "ctr")), dur: time(get(r, "dur")), avd: time(get(r, "avd")), apv: n.apv(get(r, "apv"))
     };
+    if (!row.avd && !row.apv && row.watch > 0 && row.views > 0) row.avd = row.watch * 3600 / row.views;
     // the first row of the export is the total of the channel, not a video: it has no title, no date and no video id
     const unnamed = !row.title && !get(r, "published") && ("title" in col || !/^[\w-]{11}$/.test(row.id));
     if (unnamed && !data.total && !data.videos.length) { data.total = row; continue; }
@@ -1848,23 +1887,44 @@ function buildVideoIdeas(facts, videos, report) {
   if (facts.highCtr) lines.push(T("- {title} gets clicked the most when it is shown: {ctr}% click-through.", { title: q(facts.highCtr.title), ctr: pct(facts.highCtr.ctr) }));
   if (facts.bestSubs) lines.push(T("- {title} brings the most subscribers: {rate} per 1,000 views, against {avg} for the channel.", { title: q(facts.bestSubs.video.title), rate: fmt1(facts.bestSubs.rate), avg: fmt1(facts.bestSubs.channelSubs) }));
   const both = facts.formats && facts.formats.short.n > 0 && facts.formats.long.n > 0;
-  if (both) lines.push(T("- My {shortCount} videos of a minute or less get {shortViews} views each on average, my {longCount} longer ones {longViews}.", { shortCount: facts.formats.short.n, shortViews: whole(facts.formats.short.avg), longCount: facts.formats.long.n, longViews: whole(facts.formats.long.avg) }));
+  if (both) lines.push(T("- My {shortCount} videos of 3 minutes or less get {shortViews} views each on average, my {longCount} longer ones {longViews}.", { shortCount: facts.formats.short.n, shortViews: whole(facts.formats.short.avg), longCount: facts.formats.long.n, longViews: whole(facts.formats.long.avg) }));
+  if (facts.hold) {
+    lines.push(T("- People watch {sec} seconds of my short videos on average, {share}% of their length.", { sec: whole(facts.hold.seconds), share: pct(facts.hold.avg) }));
+    if (facts.hold.best) lines.push(T("- {title} holds people best: {share}% of it is watched.", { title: q(facts.hold.best.video.title), share: pct(facts.hold.best.rate) }));
+  }
   if (facts.early) lines.push(T("- Viewers leave {title} early: they watch {rate}% of it, against {avg}% on average.", { title: q(facts.early.video.title), rate: pct(facts.early.rate), avg: pct(facts.early.avg) }));
   if (facts.bestDay) lines.push(T("- My best day of the week is {day}.", { day: facts.bestDay }));
   const context = lines.join("\n");
   const rules = T("Write in plain words. Do not invent numbers about my channel: use only the ones above.");
   const add = (kind, title, why, ask) => ideas.push({ kind, title, why, prompt: context + "\n\n" + ask + "\n\n" + rules });
 
-  add(N("video"), T("Make a follow-up to {title}", { title: t(top.title) }),
+  const series = facts.series, hold = facts.hold;
+  if (hold && hold.avg < 60) {
+    add(N("hook"), T("Five new openings for your next video"),
+      T("People watch {sec} seconds of your short videos on average. What happens in the first 3 decides the rest.", { sec: whole(hold.seconds) }),
+      T("Here is how my last three short videos start:\n[for each one: the first picture and the first sentence]\n\nWrite 5 new openings of 3 seconds for the next one. For each: the first picture, the first words, the on-screen text (six words at most), the sound on the first frame, and the question that stays open until the end. No greeting, no title card, no episode number. Then list what must change on screen about every 5 seconds so that people stay."));
+  }
+  if (series && series.bare.length >= 3) {
+    add(N("title"), T("New titles for your episodes"),
+      series.proof ? T("{title} says what happens: {rate}% of it is watched, against {avg}% for the episodes named by their number only.", { title: t(series.proof.video.title), rate: pct(series.proof.rate), avg: pct(series.proof.avg) })
+        : T("{n} of your titles are only a series name and a number. A person who does not know the series cannot tell why to watch.", { n: series.bare.length }),
+      T("Here is what happens in each of my episodes:\n[one line for each episode]\n\nWrite 3 titles for each episode, under 50 characters. Each one names the event or the question of that episode, so that someone who has never seen the series wants to know the answer. Put the episode number at the end. No spoiler of the ending."));
+  }
+  if (series && series.n >= 4 && series.videos.every(v => v.dur > 0 && v.dur <= SHORT_MAX)) {
+    add(N("long video"), T("Put your {n} episodes together in one long video", { n: series.n }),
+      T("Most people land in the middle of the story. One long video lets them start at the beginning, and its hours count towards the 4,000 that YouTube asks for before it shares ad money. Hours from the Shorts feed do not."),
+      T("I have {n} short episodes of the same story:\n[one line for each episode, in order]\n\nTurn them into one long video. Give me: the 20-second opening that shows the biggest moment first, what to cut at each join (recaps, end cards, repeated shots), one new linking line where the story jumps, the chapter titles, 5 titles under 60 characters, and 3 thumbnail ideas with three words at most.", { n: series.n }));
+  }
+  if (!series || !series.videos.includes(top)) add(N("video"), T("Make a follow-up to {title}", { title: t(top.title) }),
     T("It brings {share}% of your views. Your audience has already told you what it wants.", { share: pct(share(top)) }),
     T("Give me 5 ideas for a follow-up to my video {title}. For each one: a title under 60 characters, the thumbnail (what it shows, and three words at most on it), the hook for the first 15 seconds, and an outline in five points. No two ideas with the same angle. Then tell me which one to film first, and why.", { title: q(top.title) }));
 
-  const bestLong = videos.find(v => v.dur > 60), bestShort = videos.find(v => v.dur > 0 && v.dur <= 60);
+  const bestLong = videos.find(v => v.dur > SHORT_MAX), bestShort = videos.find(v => v.dur > 0 && v.dur <= SHORT_MAX);
   if (bestLong && (share(bestLong) >= 10 || !bestShort)) {
     add(N("shorts"), T("Cut 3 Shorts from {title}", { title: t(bestLong.title) }),
       T("A Short is the cheapest way to bring new viewers to a video that already works."),
       T("Here is the transcript of my video {title}:\n[paste the transcript, or describe the video in a few lines]\n\nPropose 3 Shorts of under 60 seconds drawn from it. For each one: the moment to use, the on-screen text for the first two seconds (seven words at most), the script, a title, and the closing line that sends viewers to the full video.", { title: q(bestLong.title) }));
-  } else if (bestShort) {
+  } else if (bestShort && !series) {
     add(N("long video"), T("Turn {title} into a longer video", { title: t(bestShort.title) }),
       T("It is your most watched short video. A longer version gives people more reasons to subscribe."),
       T("My short video {title} works well. Outline a longer version of 5 to 8 minutes: the title, the thumbnail, the hook for the first 15 seconds, the sections with what is said in each, and the closing line.", { title: q(bestShort.title) }));
@@ -1883,12 +1943,12 @@ function buildVideoIdeas(facts, videos, report) {
   }
 
   const subject = facts.word || top.title;
-  add(N("series"), T("Start a series on {subject}", { subject: t(subject) }),
+  if (!series) add(N("series"), T("Start a series on {subject}", { subject: t(subject) }),
     facts.word ? TP(facts.wordCount, "{n} of your videos shares this theme and brings {share}% of your views. A series gives people a reason to subscribe.", "{n} of your videos share this theme and bring {share}% of your views. A series gives people a reason to subscribe.", { share: pct(facts.wordShare) })
                : T("A series around your strongest video gives people a reason to subscribe."),
     T("Plan a series of 6 videos on {subject} that people would want to watch one after the other. Give the series a name, a common title format, a common thumbnail format, the 6 titles, and the hook of each one. Make 2 of the 6 short videos of under a minute.", { subject: q(subject) }));
 
-  if (facts.bestSubs && facts.bestSubs.video !== top) {
+  if (facts.bestSubs && !facts.bestSubs.inSeries && facts.bestSubs.video !== top) {
     add(N("subscribers"), T("Make part 2 of {title}", { title: t(facts.bestSubs.video.title) }),
       T("It turns viewers into subscribers better than any other video of yours."),
       T("My video {title} brings the most subscribers. Plan a second part: the title, the thumbnail, the hook, an outline in five points, and the sentence, placed before the end, that asks viewers to subscribe and says what they get if they do.", { title: q(facts.bestSubs.video.title) }));
@@ -1917,6 +1977,23 @@ function buildVideoIdeas(facts, videos, report) {
   return { ideas, strategist, context, rules };
 }
 
+// Episodes: at least 3 titles that carry a number ("EP 7", "part 2", "#4"), and at least half of the videos.
+// bare = the titles that hold nothing but the name of the series and that number.
+function seriesOf(videos) {
+  const mark = /\b(?:ep|eps|epi|episode|episodio|part|partie|parte|pt|teil|folge|capitulo|cap|odc|odcinek|bolum|tap|chapter)\b\.?\s*\d+|#\s*\d+|\u7B2C?\s*\d+\s*[\u8A71\u96C6\u56DE]|\d+\s*\uD654/;
+  const flat = t => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").normalize("NFKC");
+  const rest = new Map(), list = [];
+  for (const v of videos) {
+    const t = flat(v.title);
+    if (!mark.test(t)) continue;
+    const name = t.replace(mark, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    list.push({ v, name });
+    rest.set(name, (rest.get(name) || 0) + 1);
+  }
+  if (list.length < 3 || list.length < videos.length / 2) return null;
+  return { n: list.length, videos: list.map(x => x.v), bare: list.filter(x => rest.get(x.name) >= 2).map(x => x.v), named: list.filter(x => rest.get(x.name) < 2).map(x => x.v) };
+}
+
 function analyzeYouTube(data) {
   const videos = data.videos.slice().sort((a, b) => b.views - a.views);
   const nVideos = videos.length;
@@ -1935,6 +2012,8 @@ function analyzeYouTube(data) {
     const share = v => v.views / total * 100;
     const top = videos[0];
     facts.top = top; facts.second = videos[1] || null; facts.share = share;
+    facts.series = seriesOf(videos);
+    const inSeries = v => !!facts.series && facts.series.videos.includes(v);
 
     // strongest theme: a word, or two words in a row, shared by several titles
     const weight = new Map(), count = new Map();
@@ -1987,7 +2066,7 @@ function analyzeYouTube(data) {
     if (nVideos >= 5 && share(top) >= 30) {
       watch.push({ score: share(top), text: T("One video brings {share}% of your views: {title}. If it fades, the channel fades with it.", { share: pct(share(top)), title: q(top.title) }) });
     }
-    todo.push({ rank: 1, text: facts.word ? T("Make your next video about {theme}.", { theme: quote(facts.word) }) : T("Make a follow-up to {title}.", { title: q(top.title) }) });
+    if (!inSeries(top)) todo.push({ rank: 1, text: facts.word ? T("Make your next video about {theme}.", { theme: quote(facts.word) }) : T("Make a follow-up to {title}.", { title: q(top.title) }) });
 
     // shown a lot, clicked little; and the opposite
     const totalImp = sum(videos, "imp");
@@ -2023,7 +2102,8 @@ function analyzeYouTube(data) {
         const rate = per1000(best.subs, best.views);
         facts.bestSubs = { video: best, rate, channelSubs };
         keep.push({ score: (rate / channelSubs - 1) * 50, text: T("{title} turns viewers into subscribers: {rate} new subscribers per 1,000 views, against {avg} for the channel.", { title: q(best.title), rate: fmt1(rate), avg: fmt1(channelSubs) }) });
-        todo.push({ rank: 3, text: T("Make a second part of {title}.", { title: q(best.title) }) });
+        facts.bestSubs.inSeries = inSeries(best);
+        if (!inSeries(best)) todo.push({ rank: 3, text: T("Make a second part of {title}.", { title: q(best.title) }) });
       }
     }
 
@@ -2039,17 +2119,17 @@ function analyzeYouTube(data) {
         const views = sum(list, "views");
         return { n: list.length, views, avg: list.length ? views / list.length : 0, mid: middle(list), subsCount: sum(list, "subs"), subs: per1000(sum(list, "subs"), views) };
       };
-      const short = group(videos.filter(v => v.dur > 0 && v.dur <= 60)), long = group(videos.filter(v => v.dur > 60));
+      const short = group(videos.filter(v => v.dur > 0 && v.dur <= SHORT_MAX)), long = group(videos.filter(v => v.dur > SHORT_MAX));
       facts.formats = { short, long };
       if (short.n >= 2 && long.n >= 2 && short.avg > 0 && long.avg > 0) {
         const ratio = short.avg / long.avg;
         if (ratio >= 1.5 && short.mid > long.mid) {
-          keep.push({ score: Math.min(90, ratio * 20), text: T("Your videos of a minute or less get {times} times the views of your longer ones: {short} views each on average, against {long}.", { times: fmt1(ratio), short: whole(short.avg), long: whole(long.avg) }) });
+          keep.push({ score: Math.min(90, ratio * 20), text: T("Your videos of 3 minutes or less get {times} times the views of your longer ones: {short} views each on average, against {long}.", { times: fmt1(ratio), short: whole(short.avg), long: whole(long.avg) }) });
         } else if (ratio <= 1 / 1.5 && long.mid > short.mid) {
-          keep.push({ score: Math.min(90, 20 / ratio), text: T("Your longer videos get {times} times the views of your videos of a minute or less: {long} views each on average, against {short}.", { times: fmt1(1 / ratio), long: whole(long.avg), short: whole(short.avg) }) });
+          keep.push({ score: Math.min(90, 20 / ratio), text: T("Your longer videos get {times} times the views of your videos of 3 minutes or less: {long} views each on average, against {short}.", { times: fmt1(1 / ratio), long: whole(long.avg), short: whole(short.avg) }) });
         }
         if (data.has.subs && short.subs > 0 && long.subsCount >= 5 && long.subs >= short.subs * 1.5) {
-          watch.push({ score: 45, text: T("Your longer videos bring {long} subscribers per 1,000 views, your videos of a minute or less {short}. To grow subscribers, make longer videos.", { long: fmt1(long.subs), short: fmt1(short.subs) }) });
+          watch.push({ score: 45, text: T("Your longer videos bring {long} subscribers per 1,000 views, your videos of 3 minutes or less {short}. To grow subscribers, make longer videos.", { long: fmt1(long.subs), short: fmt1(short.subs) }) });
         }
       }
     }
@@ -2058,7 +2138,7 @@ function analyzeYouTube(data) {
     if (data.has.watched) {
       const watched = v => (v.apv > 0 ? v.apv : (v.dur > 0 && v.avd > 0 ? Math.min(100, v.avd / v.dur * 100) : 0));
       facts.watched = watched;
-      const longs = videos.filter(v => (!data.has.dur || v.dur > 60) && watched(v) > 0);
+      const longs = videos.filter(v => (!data.has.dur || v.dur > SHORT_MAX) && watched(v) > 0);
       const views = sum(longs, "views");
       if (longs.length >= 3 && views > 0) {
         const avg = longs.reduce((s, v) => s + watched(v) * v.views, 0) / views;
@@ -2069,6 +2149,38 @@ function analyzeYouTube(data) {
           fix.push({ score: (1 - watched(worst) / avg) * 80, text: T("People leave {title} early: they watch {rate}% of it, against {avg}% on average. Rework its first 30 seconds.", { title: q(worst.title), rate: pct(watched(worst)), avg: pct(avg) }) });
           todo.push({ rank: 4, text: T("Open your next video with what the viewer gets, in the first sentence.") });
         }
+      }
+    }
+
+    // how much of a short video people watch: the number that decides how far it is shown
+    if (facts.watched) {
+      const shorts = videos.filter(v => v.dur > 0 && v.dur <= SHORT_MAX && facts.watched(v) > 0), seenBy = sum(shorts, "views");
+      if (shorts.length >= 2 && seenBy > 0) {
+        const avg = shorts.reduce((t, v) => t + facts.watched(v) * v.views, 0) / seenBy;
+        const seconds = shorts.reduce((t, v) => t + facts.watched(v) / 100 * v.dur * v.views, 0) / seenBy;
+        const sized = shorts.filter(v => v.views >= seenBy * 0.03).sort((a, b) => facts.watched(b) - facts.watched(a));
+        const best = sized[0], worst = sized[sized.length - 1];
+        const h = facts.hold = { avg, seconds, n: shorts.length, best: null, worst: null };
+        if (sized.length >= 2 && facts.watched(best) >= avg * 1.15) h.best = { video: best, rate: facts.watched(best) };
+        if (sized.length >= 2 && facts.watched(worst) < avg * 0.95) h.worst = { video: worst, rate: facts.watched(worst) };
+        if (avg < 50) {
+          fix.push({ score: 100 + (50 - avg), text: T("People watch {sec} seconds of your short videos on average: {share}% of their length. The opening is the first thing to repair.", { sec: whole(seconds), share: pct(avg) }) });
+          todo.push({ rank: 0, text: T("Rebuild the first 3 seconds of your next video: strongest picture first, no title card, no greeting.") });
+        }
+        if (h.best && h.worst) {
+          keep.push({ score: 95, text: T("{best} holds people for {bestRate}% of its length, {worst} for {worstRate}%. Play their first 5 seconds side by side: the difference is your recipe.", { best: q(h.best.video.title), bestRate: pct(h.best.rate), worst: q(h.worst.video.title), worstRate: pct(h.worst.rate) }) });
+        }
+      }
+    }
+    // episode titles that only a regular viewer can understand
+    if (facts.series && facts.series.bare.length >= 3) {
+      const bare = facts.series.bare;
+      fix.push({ score: 70, text: T("{n} of your titles are only a series name and a number. A person who does not know the series cannot tell why to watch.", { n: bare.length }) });
+      todo.push({ rank: 0.5, text: T("Put what happens in the title, and the episode number at the end.") });
+      if (facts.hold && facts.watched) {
+        const views = sum(bare, "views"), avg = views ? bare.reduce((t, v) => t + facts.watched(v) * v.views, 0) / views : 0;
+        const named = facts.series.named.filter(v => share(v) >= 3).sort((a, b) => facts.watched(b) - facts.watched(a))[0];
+        if (named && avg > 0 && facts.watched(named) >= avg * 1.15) facts.series.proof = { video: named, rate: facts.watched(named), avg };
       }
     }
   } else {
@@ -2141,6 +2253,9 @@ function analyzeYouTube(data) {
   report.ideas = made.ideas;
   report.strategist = made.strategist;
   report.context = made.context; report.rules = made.rules;
+  report.hold = facts.hold || null;
+  report.early = facts.early || null;
+  report.now = todo.filter(x => x.rank < 1).map(x => x.text);   // what the first two weeks are for
 
   // the full report
   const watchedOf = facts.watched || (() => 0);
@@ -2548,7 +2663,7 @@ function scoreYouTube(data, facts) {
       let text;
       if (subs > 0) {
         text = T("{rate} new subscribers for every 1,000 views.", { rate: fmt1(rate) });
-        if (best) text = sentences(text, T("{video} does it best: {rate} for every 1,000 views. Make a second part.", { video: q(best.video.title), rate: fmt1(best.rate) }));
+        if (best && !best.inSeries) text = sentences(text, T("{video} does it best: {rate} for every 1,000 views. Make a second part.", { video: q(best.video.title), rate: fmt1(best.rate) }));
       } else if (subs < 0) text = T("Over this period, more people left the channel than joined it through these videos. Say in each video what the channel is about and why to come back.");
       else text = T("No new subscriber came from these videos in this period. Ask for the subscription at the moment the viewer gets what they came for, not at the start.");
       tiles.push({ id: "subs", name: T("New subscribers"), n: subs, kind: "int", text, tone: subs > 0 ? "" : "bad" });
@@ -2591,7 +2706,7 @@ function scoreYouTube(data, facts) {
 
     if (data.has.watched && facts.watched) {
       const watched = facts.watched;
-      const longs = videos.filter(v => (!data.has.dur || v.dur > 60) && watched(v) > 0);
+      const longs = videos.filter(v => (!data.has.dur || v.dur > SHORT_MAX) && watched(v) > 0);
       const views = sum(longs, "views");
       if (longs.length >= 3 && views > 0) {
         const avg = longs.reduce((s, v) => s + watched(v) * v.views, 0) / views;
@@ -2604,11 +2719,28 @@ function scoreYouTube(data, facts) {
       }
     }
 
+    const hold = facts.hold;
+    if (hold) {
+      const pass = hold.avg >= 50, rates = { sec: whole(hold.seconds), share: pct(hold.avg) };
+      let text = pass ? T("People watch {sec} seconds of them on average, {share}% of their length: more than half.", rates)
+        : T("People watch {sec} seconds of them on average, {share}% of their length. A view counts as soon as a Short starts, so the people who swipe at once are in this number: repair the first 3 seconds.", rates);
+      if (hold.best) text = sentences(text, T("{video} reaches {rate}%: that is your target.", { video: q(hold.best.video.title), rate: pct(hold.best.rate) }));
+      tiles.push({ id: "hold", name: T("Part of each short video watched"), n: hold.avg, kind: "pct", text, tone: pass ? "" : "bad" });
+      wheels.push({ name: T("Shorts watched"), value: hold.avg, text: T("{share}% of a short video is watched, on average.", { share: pct(hold.avg) }) });
+      checks.push({ name: T("Short videos hold people"), pass, text, fix: T("Rebuild the first 3 seconds of your next video: strongest picture first, no title card, no greeting.") });
+    }
+    if (facts.series) {
+      const bare = facts.series.bare.length, proof = facts.series.proof, pass = bare < 3;
+      let text = pass ? T("Your episode titles say more than a number.") : T("{n} of your titles are only a series name and a number. A person who does not know the series cannot tell why to watch.", { n: bare });
+      if (!pass && proof) text = sentences(text, T("{title} says what happens: {rate}% of it is watched, against {avg}% for the episodes named by their number only.", { title: q(proof.video.title), rate: pct(proof.rate), avg: pct(proof.avg) }));
+      checks.push({ name: T("Titles say what happens"), pass, text, fix: T("Put what happens in the title, and the episode number at the end.") });
+    }
+
     const formats = facts.formats;
     if (formats && formats.short.n > 0 && formats.long.n > 0) {
       tiles.push({
-        id: "short", name: T("Views from videos of a minute or less"), n: formats.short.views / total * 100, kind: "pct",
-        text: T("{short} of your {videos} videos last a minute or less. They get {shortAvg} views each on average, your longer ones {longAvg}.", { short: formats.short.n, videos: N, shortAvg: whole(formats.short.avg), longAvg: whole(formats.long.avg) })
+        id: "short", name: T("Views from videos of 3 minutes or less"), n: formats.short.views / total * 100, kind: "pct",
+        text: T("{short} of your {videos} videos last 3 minutes or less. They get {shortAvg} views each on average, your longer ones {longAvg}.", { short: formats.short.n, videos: N, shortAvg: whole(formats.short.avg), longAvg: whole(formats.long.avg) })
       });
     }
 
@@ -2706,6 +2838,10 @@ const PLATFORMS = {
     adds: ideas => (ideas > 1 ? TP(ideas - 1, "It adds {n} more content idea with its AI prompt, every video ranked, short videos against long ones and your best days.", "It adds {n} more content ideas with their AI prompts, every video ranked, short videos against long ones and your best days.")
       : ideas ? T("It adds your content ideas with their AI prompts, every video ranked, short videos against long ones and your best days.")
       : T("It adds every video ranked, short videos against long ones and your best days."))
+  },
+  video: {   // a video dropped on its own: no button of its own, so setPlatform is never called with it
+    name: "video", thin: "", list: [],
+    adds: () => T("It adds what to do about each check, your storyboard shot by shot, and two prompts that turn an AI into your director.")
   }
 };
 const startPlatform = /[?&]p=youtube\b/i.test(location.search) || /^#youtube\b/i.test(location.hash) ? "youtube" : "pinterest";
@@ -2894,7 +3030,17 @@ function decodeText(bytes) {
 }
 async function textOf(file) { return decodeText(new Uint8Array(await bufferOf(file))); }
 
+let watched = null;            // the last video read in the drop box, so that a change of language does not read it again
 async function loadReport(file) {
+  if (isVideoFile(file)) {
+    if (!watched || watched.file !== file) {
+      const v = await watchVideo(file, part => say(dropMsg, T("Watching your video: {n}%", { n: Math.round(part * 100) })));
+      watched = { file, v };
+    }
+    const report = videoReport(watched.v, null);
+    report.file = file;
+    return report;
+  }
   const head = new Uint8Array(await bufferOf(file.slice(0, 2)));
   if (head[0] === 0x50 && head[1] === 0x4B) {
     let files;
@@ -3376,8 +3522,9 @@ const SKIPPED = new Set(["half", "week", "weekday"]);
 // Every line comes from the report itself: the checks not passed, the action list, the content ideas.
 function roadmapOf(report) {
   const f = report.full, board = report.board;
-  if (!f || report.thin) return null;
-  const fixes = board ? board.checks.filter(c => !c.pass).slice(0, 3).map(c => ({ title: c.name, text: c.text })) : [];
+  if (!f || report.thin || report.platform === "video") return null;
+  const hold = report.hold && report.hold.avg < 50 ? report.hold : null, seenVideo = lastVideo && lastVideo.report === report ? lastVideo.made : null;
+  const fixes = board ? board.checks.filter(c => !c.pass).slice(0, 3).map(c => (c.fix ? { text: c.fix } : { title: c.name, text: c.text })) : [];
   // A line about a board or video that a fix already names would say the same thing twice.
   const marks = quote("\u0001").split("\u0001");
   const named = text => {
@@ -3398,14 +3545,31 @@ function roadmapOf(report) {
   const ideas = titles.filter(t => !fixed(t)).concat(titles.filter(fixed)).slice(0, 3).map(text => ({ text }));
   if (!actions.length && !ideas.length) return null;
   // nothing to fix: the strongest action opens the plan instead
-  const note = fixes.length ? "" : T("Every check passes, so nothing holds you back.");
+  const note = fixes.length || seenVideo ? "" : T("Every check passes on these numbers. The video check below looks at what numbers cannot show.");
   if (!fixes.length && actions.length > 1) fixes.push(actions.shift());
+  // what the picture shows comes before what the numbers show
+  if (seenVideo) {
+    const faults = seenVideo.board.checks.filter(c => !c.pass).slice(0, 3).map(c => (c.todo ? { text: c.todo } : { title: c.name, text: c.text }));
+    fixes.splice(0, fixes.length, ...faults, ...fixes.slice(0, faults.length > 1 ? 1 : 2));
+  } else {
+    fixes.splice(2);
+    const least = report.early ? report.early.video : hold && hold.worst ? hold.worst.video : null;
+    fixes.push({ text: least ? T("Drop {title} in the video check below: it holds people the least. You get its faults, shot by shot.", { title: quote(clip(least.title, 60)) })
+      : T("Drop one of your videos in the video check below and repair what it finds.") });
+  }
+  const tests = !hold ? null : [
+    { text: T("Publish 3 videos with the new opening and change nothing else.") },
+    { text: hold.best ? T("Compare how much of them people watch. Today: {avg}%. Target: {best}%, which {title} already reaches.", { avg: pct(hold.avg), best: pct(hold.best.rate), title: quote(clip(hold.best.video.title, 60)) })
+      : T("Compare how much of them people watch. Today: {avg}%.", { avg: pct(hold.avg) }) }
+  ].concat(actions.filter(a => !(report.now || []).includes(a.text)).slice(0, 2));
+  if (tests) { for (const idea of report.ideas) { const i = ideas.findIndex(x => x.text === idea.title); if (i >= 0 && (idea.kind === "hook" || idea.kind === "title")) ideas.splice(i, 1); } }
   const steps = [
     { when: T("Weeks 1 to 2"), goal: note ? T("Build on your best result") : T("Fix what holds you back"), items: fixes, note },
-    { when: T("Weeks 3 to 6"), goal: T("Do more of what works"), items: actions },
+    { when: T("Weeks 3 to 6"), goal: tests ? T("Change one thing at a time") : T("Do more of what works"), items: tests || actions },
     { when: T("Weeks 7 to 12"), goal: T("Try something new, then measure"), items: ideas.concat([{ text: f.todo[f.todo.length - 1] }]) }
   ].filter(step => step.items.length || step.note);
-  const watch = f.daily && f.daily.length && f.dayAvg
+  if (tests) steps[steps.length - 1].items.unshift({ text: T("Keep the opening that won and use it on every new video.") });
+  const watch = hold ? T("Number to watch: the part of each video people watch. Today it is {n}%.", { n: pct(hold.avg) }) : f.daily && f.daily.length && f.dayAvg
     ? T("Number to watch: {metric} per day. Your average today is {n}.", { metric: T(f.metric).toLowerCase(), n: whole(f.dayAvg) }) : "";
   let prompt = "";
   if (report.context) {
@@ -3426,6 +3590,7 @@ function roadmapCard(report) {
   const map = roadmapOf(report);
   if (!map) return null;
   const c = card(T("Your growth roadmap"), T("Three steps for the next 12 weeks, built from your own numbers. It is a plan to follow, not a promise of results."), true);
+  c.id = "roadmap-card";
   const row = el("ol", "roadmap");
   for (const step of map.steps) {
     const li = el("li");
@@ -3502,6 +3667,476 @@ function compareCard(report, before) {
   return tbody.children.length ? c : null;
 }
 
+// ---- the video itself: opening, light, cuts, framing and sound, measured in this browser ----
+// The file is read by the browser's own player. Nothing is sent anywhere, and no AI is called.
+const DENSE_END = 90;          // cuts are looked for in the first 90 seconds
+const isVideoFile = file => /^video\//.test(file.type || "") || /\.(mp4|m4v|mov|webm)$/i.test(file.name || "");
+function sec1(s) { return (Math.round(s * 10) / 10).toFixed(1).replace(/\.0$/, "").replace(".", decimalMark()); }
+
+function once(node, name, ms) {
+  return new Promise((ok, no) => {
+    const end = () => { clearTimeout(timer); node.removeEventListener(name, yes); node.removeEventListener("error", bad); };
+    const yes = () => { end(); ok(); }, bad = () => { end(); no(new Error("video-unreadable")); };
+    const timer = setTimeout(bad, ms);
+    node.addEventListener(name, yes);
+    node.addEventListener("error", bad);
+  });
+}
+async function goTo(video, t) {
+  t = Math.max(0, Math.min(t, video.duration - 0.05));
+  if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) return;
+  const there = once(video, "seeked", 9000);
+  video.currentTime = t;
+  await there;
+}
+
+// what one picture looks like, in a few numbers
+function lookAt(g, w, h) {
+  const p = g.getImageData(0, 0, w, h).data;
+  const GX = 9, GY = 16, grid = new Float32Array(GX * GY * 3), cells = new Float32Array(GX * GY), hist = new Float32Array(64), levels = new Uint32Array(256);
+  let sum = 0, mid = 0, midN = 0, edge = 0, edgeN = 0;
+  for (let y = 0; y < h; y++) {
+    const gy = Math.floor(y / h * GY), inY = y > h * .2 && y < h * .8;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, r = p[i], gr = p[i + 1], b = p[i + 2];
+      const l = .2126 * r + .7152 * gr + .0722 * b, c = gy * GX + Math.floor(x / w * GX);
+      sum += l; levels[Math.min(255, Math.round(l))]++;
+      grid[c * 3] += r; grid[c * 3 + 1] += gr; grid[c * 3 + 2] += b; cells[c]++;
+      hist[(r >> 6) * 16 + (gr >> 6) * 4 + (b >> 6)]++;
+      if (inY && x > w * .25 && x < w * .75) { mid += l; midN++; } else { edge += l; edgeN++; }
+    }
+  }
+  const n = w * h;
+  for (let c = 0; c < cells.length; c++) { for (let k = 0; k < 3; k++) grid[c * 3 + k] /= cells[c] || 1; }
+  for (let k = 0; k < 64; k++) hist[k] /= n;
+  const at = part => { let left = n * part; for (let v = 0; v < 256; v++) { left -= levels[v]; if (left <= 0) return v; } return 255; };
+  return { luma: sum / n, low: at(.05), high: at(.95), mid: mid / (midN || 1), edge: edge / (edgeN || 1), grid, hist };
+}
+function gridGap(a, b) { let d = 0; for (let i = 0; i < a.grid.length; i++) d += Math.abs(a.grid[i] - b.grid[i]); return d / a.grid.length; }
+function histGap(a, b) { let same = 0; for (let i = 0; i < 64; i++) same += Math.min(a.hist[i], b.hist[i]); return 1 - same; }
+
+// loudness every twentieth of a second; null when this browser cannot read the sound
+async function listenTo(file, duration) {
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!Offline || file.size > 300e6 || duration > 600) return null;
+  try {
+    let ctx;
+    try { ctx = new Offline(1, 1, 22050); } catch (error) { ctx = new Offline(1, 1, 44100); }
+    const raw = await bufferOf(file);
+    const sound = await new Promise((ok, no) => { const p = ctx.decodeAudioData(raw, ok, no); if (p && p.then) p.then(ok, no); });
+    const rate = sound.sampleRate, step = Math.round(rate / 20), left = sound.getChannelData(0), right = sound.numberOfChannels > 1 ? sound.getChannelData(1) : left;
+    const db = [];
+    let hot = 0;
+    for (let i = 0; i + step <= left.length; i += step) {
+      let e = 0;
+      for (let k = i; k < i + step; k++) { const v = (left[k] * left[k] + right[k] * right[k]) / 2; e += v; if (Math.abs(left[k]) >= .998) hot++; }
+      db.push(10 * Math.log10(e / step + 1e-10));
+    }
+    const heard = db.filter(v => v > -45);
+    const mean = heard.length ? 10 * Math.log10(heard.reduce((s, v) => s + Math.pow(10, v / 10), 0) / heard.length) : -100;
+    const gaps = [];
+    let from = -1;
+    db.forEach((v, i) => {
+      if (v <= -45) { if (from < 0) from = i; return; }
+      if (from > 0 && i - from >= 20) gaps.push({ from: from / 20, to: i / 20 });
+      from = -1;
+    });
+    const first = db.findIndex(v => v > -42);
+    return { db, level: mean, first: first < 0 ? duration : first / 20, gaps, hot: hot / left.length, silent: !heard.length };
+  } catch (error) { return null; }
+}
+
+// reads the whole video: pictures ten times a second at the start, four times a second after that
+async function watchVideo(file, onStep) {
+  const video = document.createElement("video");
+  video.muted = true; video.playsInline = true; video.preload = "auto";
+  video.setAttribute("muted", ""); video.setAttribute("playsinline", "");
+  const url = URL.createObjectURL(file);
+  try {
+    const ready = once(video, "loadeddata", 25000);
+    video.src = url;
+    video.load();
+    await ready;
+    const w = video.videoWidth, h = video.videoHeight, duration = video.duration;
+    if (!w || !h || !isFinite(duration) || duration < 1) throw new Error("video-unreadable");
+    const big = Math.max(w, h), sw = Math.max(16, Math.round(w / big * 128)), sh = Math.max(16, Math.round(h / big * 128));
+    const canvas = document.createElement("canvas");
+    canvas.width = sw; canvas.height = sh;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    const end = Math.min(duration, DENSE_END), times = [];
+    for (let t = 0; t < Math.min(3, end - .1); t += .1) times.push(t);
+    for (let t = 3; t < end - .1; t += .25) times.push(t);
+    const dense = times.length;
+    if (duration > end + 4) {
+      const wide = Math.min(40, Math.floor((duration - end) / 4));
+      for (let i = 1; i <= wide; i++) times.push(end + (duration - end - 3) * i / (wide + 1));
+    }
+    if (duration > end) for (let t = Math.max(end, duration - 3); t < duration - .1; t += .25) times.push(t);
+    const frames = [];
+    for (let i = 0; i < times.length; i++) {
+      await goTo(video, times[i]);
+      g.drawImage(video, 0, 0, sw, sh);
+      const f = lookAt(g, sw, sh);
+      f.t = times[i];
+      frames.push(f);
+      if (i % 6 === 0) { onStep(i / (times.length + 24)); await new Promise(r => setTimeout(r, 0)); }
+    }
+    // a cut: the colours and the layout both change at once, far more than around it
+    const cuts = [], moves = [0];
+    for (let i = 1; i < dense; i++) moves.push(gridGap(frames[i - 1], frames[i]));
+    for (let i = 1; i < dense; i++) {
+      const jump = histGap(frames[i - 1], frames[i]), near = Math.max(i > 1 ? moves[i - 1] : 0, i + 1 < dense ? moves[i + 1] : 0);
+      if ((moves[i] > 14 && jump > .22 && moves[i] > near * 1.15) || moves[i] > 42) {
+        const at = (frames[i - 1].t + frames[i].t) / 2;
+        // a flash on the very first frames is an effect, not a cut
+        if (at > .4 && (!cuts.length || at - cuts[cuts.length - 1] > .3)) cuts.push(at);
+      }
+    }
+    const marks = [0].concat(cuts, [end]);
+    const shots = marks.slice(0, -1).map((from, i) => {
+      const to = marks[i + 1], inside = frames.slice(0, dense).filter(f => f.t >= from && f.t <= to), list = inside.length ? inside : [frames[0]];
+      const mean = key => list.reduce((s, f) => s + f[key], 0) / list.length;
+      let stir = 0;
+      for (let k = 1; k < list.length; k++) stir += gridGap(list[k - 1], list[k]) / Math.max(.05, list[k].t - list[k - 1].t);
+      return { from, to, luma: mean("luma"), low: mean("low"), high: mean("high"), mid: mean("mid"), edge: mean("edge"), stir: list.length > 1 ? stir / (list.length - 1) : 0 };
+    });
+    // dead time at the end: black, or a picture that no longer changes
+    let tail = 0;
+    for (let i = frames.length - 1; i > 0; i--) {
+      if (frames[i].t - frames[i - 1].t > .3) break;
+      if (frames[i].luma > 12 && gridGap(frames[i - 1], frames[i]) > .35) break;
+      tail = duration - frames[i - 1].t;
+    }
+    let black = 0;
+    for (const f of frames) { if (f.t > 3 || f.high > 40) break; black = f.t + .1; }
+
+    // one picture for each shot, for the storyboard
+    let picks = shots.map((s, i) => ({ t: i ? s.from + (s.to - s.from) / 2 : 0, shot: s, n: i + 1 }));
+    if (duration > end) for (const f of frames.slice(dense)) picks.push({ t: f.t, shot: null, n: 0 });
+    if (picks.length > 24) {
+      const lead = picks.slice(0, 6), rest = picks.slice(6);
+      picks = lead.concat(Array.from({ length: 18 }, (x, i) => rest[Math.floor(i * rest.length / 18)]));
+    }
+    const pw = w >= h ? 320 : 200, ph = Math.round(pw * h / w);
+    const picture = async t => {
+      await goTo(video, t);
+      const c = document.createElement("canvas");
+      c.width = pw; c.height = ph;
+      c.getContext("2d").drawImage(video, 0, 0, pw, ph);
+      return c;
+    };
+    for (let i = 0; i < picks.length; i++) { picks[i].canvas = await picture(picks[i].t); onStep((times.length + i) / (times.length + 24)); }
+    const lead = [];
+    for (const t of [0, .5, 1, 1.5, 2, 3]) { if (t < duration - .1) lead.push({ t, canvas: await picture(t) }); }
+    const sound = await listenTo(file, duration);
+    onStep(1);
+    return { name: file.name || "", size: file.size, w, h, duration, end, frames, dense, moves, cuts, shots, tail, black, picks, lead, sound };
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
+
+// one picture at a given second, read again from the file
+async function pictureAt(file, t) {
+  const video = document.createElement("video"), url = URL.createObjectURL(file);
+  video.muted = true; video.playsInline = true; video.preload = "auto";
+  try {
+    const ready = once(video, "loadeddata", 15000);
+    video.src = url; video.load();
+    await ready;
+    await goTo(video, t);
+    const c = document.createElement("canvas"), w = video.videoWidth, h = video.videoHeight;
+    c.width = w >= h ? 320 : 200; c.height = Math.round(c.width * h / w);
+    c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+    return c;
+  } catch (error) { return null; } finally { video.removeAttribute("src"); video.load(); URL.revokeObjectURL(url); }
+}
+
+// The rules. Each one is a plain measure of this one video, with what to do when it fails.
+function judgeVideo(v) {
+  const checks = [], short = v.duration <= SHORT_MAX, shots = v.shots, total = v.end;
+  const at = list => listOf(list.slice(0, 4).map(s => mmss(s.from)));
+  const add = (weight, name, pass, text, todo) => checks.push({ weight, name, pass, text, todo: todo || "" });
+
+  if (v.black >= .2) add(100, T("The first picture is alive"), false,
+    T("The first {n} seconds are almost black. In a feed, that looks like a video that did not load. Cut them and start on a picture.", { n: sec1(v.black) }), T("Cut the black at the very start."));
+  else add(100, T("The first picture is alive"), true, T("It opens on a picture, not on black."));
+
+  const firstCut = v.cuts.length ? v.cuts[0] : total, stir = shots[0].stir;
+  if (firstCut <= 2.6) add(95, T("The opening moves"), true, T("The first cut comes after {n} seconds.", { n: sec1(firstCut) }));
+  else if (stir >= 14 && firstCut <= 5) add(95, T("The opening moves"), true, T("The first shot lasts {n} seconds, but a lot moves in it.", { n: sec1(firstCut) }));
+  else add(95, T("The opening moves"), false,
+    T("The first shot lasts {n} seconds and little moves in it. Start on the strongest picture of the whole video, cut to a second one before 2 seconds, and explain later.", { n: sec1(firstCut) }),
+    T("Move your strongest picture to the very first second, and cut again before 2 seconds."));
+
+  const s = v.sound;
+  if (s && s.silent) add(90, T("Sound from the first second"), false, T("This video has no sound anyone can hear. Add a voice, music or noises: silence makes people think their phone is muted."), T("Add sound."));
+  else if (s) {
+    add(90, T("Sound from the first second"), s.first <= .4,
+      s.first <= .4 ? T("The sound starts at once.") : T("It opens with {n} seconds of silence. Put the first word or the first noise on the first picture.", { n: sec1(s.first) }),
+      T("Start the sound on the first picture."));
+    const more = Math.max(1, Math.round(-17.5 - s.level));
+    if (s.hot > .0008) add(60, T("A good sound level"), false, T("The loudest moments are cut off, which crackles on a phone. Lower the volume a little and export again."), T("Lower the volume a little: the loudest moments crackle."));
+    else add(60, T("A good sound level"), s.level >= -20.5,
+      s.level >= -20.5 ? T("The sound is loud enough for a phone.") : T("The sound is quiet. YouTube turns loud videos down, but it does not turn quiet ones up. Raise it by about {n} dB before you export.", { n: more }),
+      T("Raise the sound by about {n} dB.", { n: more }));
+    const lost = s.gaps.reduce((t, x) => t + x.to - x.from, 0);
+    add(80, T("No silent hole"), !s.gaps.length,
+      !s.gaps.length ? T("No silence of a second or more.") : T("Silence at {times}: {n} seconds in all. A hole in the sound feels like the end, and people swipe. Fill it with music or a noise, or cut it.", { times: at(s.gaps), n: sec1(lost) }),
+      s.gaps.length ? T("Fill or cut the silences at {times}.", { times: at(s.gaps) }) : "");
+  }
+
+  const long = shots.slice().sort((a, b) => (b.to - b.from) - (a.to - a.from))[0], longest = long.to - long.from, limit = short ? 6 : 14;
+  const half = total / 2, pace = (from, to) => (to - from) / (v.cuts.filter(c => c >= from && c < to).length + 1);
+  const early = pace(0, half), late = pace(half, total);
+  if (v.cuts.length < 2 && total > 8) add(85, T("The rhythm holds"), false,
+    T("Almost the whole video is one shot, from one angle. Film the same thing again closer, then from the side, and go from one to the other every 3 to 5 seconds."), T("Film a second, closer angle and cut between the two every 3 to 5 seconds."));
+  else if (longest > limit) add(85, T("The rhythm holds"), false,
+    T("One shot runs for {n} seconds, from {from} to {to}. Cut it in two: the same moment, closer or from another side.", { n: sec1(longest), from: mmss(long.from), to: mmss(long.to) }), T("Cut the long shot at {time} in two.", { time: mmss(long.from) }));
+  else if (late > early * 1.5 && late > 2) add(75, T("The rhythm holds"), false,
+    T("A cut comes every {a} seconds in the first half, then every {b}. The second half drags: tighten it to the pace of the first.", { a: sec1(early), b: sec1(late) }), T("Tighten the second half to the pace of the first."));
+  else add(75, T("The rhythm holds"), true, T("A new shot every {a} seconds on average. The longest lasts {b}.", { a: sec1(total / shots.length), b: sec1(longest) }));
+
+  const time = list => list.reduce((t, x) => t + x.to - x.from, 0);
+  const dark = shots.filter(x => x.luma < 42 && x.high < 150), darkShare = time(dark) / total * 100;
+  add(70, T("Enough light"), darkShare < 15,
+    darkShare < 15 ? (dark.length ? T("Most of it is well lit. Only {times} is dark.", { times: at(dark) }) : T("No shot is too dark for a phone."))
+      : T("{share}% of the video is dark: {times}. On a phone outdoors those shots turn black. Put a light in front of the subject, a little to one side and at eye level, or raise the exposure of those shots.", { share: pct(darkShare), times: at(dark) }),
+    T("Light or brighten the dark shots: {times}.", { times: at(dark) }));
+  const back = shots.filter(x => x.edge > 60 && x.mid < x.edge * .68 && x.to - x.from > .5), backShare = time(back) / total * 100;
+  add(65, T("The subject stands out"), backShare < 12,
+    backShare < 12 ? T("The middle of the picture is as bright as what is around it.")
+      : T("At {times} the middle of the picture is darker than its edges, so the eye goes to the background. Turn the subject towards the light, or darken the background.", { times: at(back) }),
+    T("Turn the subject towards the light at {times}.", { times: at(back) }));
+  const flat = shots.filter(x => x.high - x.low < 85), flatShare = time(flat) / total * 100;
+  add(50, T("Enough contrast"), flatShare < 25,
+    flatShare < 25 ? T("Lights and darks are well apart.")
+      : T("{share}% of the video looks flat: its lights and darks are close together, above all at {times}. Add contrast when you edit, or light the subject from one side only.", { share: pct(flatShare), times: at(flat) }),
+    T("Add contrast to the flat shots: {times}.", { times: at(flat) }));
+
+  if (short) add(v.w < v.h ? 40 : 88, T("It fills the phone"), v.h >= v.w * 1.6,
+    v.h >= v.w * 1.6 ? T("It is vertical and fills the screen.") : T("It is {w} \u00D7 {h}, so it fills only part of a phone screen. Reframe it to 9:16, with the subject in the middle.", { w: v.w, h: v.h }), T("Reframe it to 9:16."));
+  add(40, T("Sharp on any screen"), Math.min(v.w, v.h) >= 1000,
+    Math.min(v.w, v.h) >= 1000 ? T("{w} \u00D7 {h} is sharp enough.", { w: v.w, h: v.h }) : T("It is {w} \u00D7 {h}. Export it at 1080p so it stays sharp.", { w: v.w, h: v.h }), T("Export it at 1080p."));
+  add(55, T("No dead time at the end"), v.tail < 1.2,
+    v.tail < 1.2 ? T("It ends without a frozen or black picture.") : T("The last {n} seconds are frozen or black. Cut them, so the video runs straight back into its start.", { n: sec1(v.tail) }), T("Cut the last {n} seconds.", { n: sec1(v.tail) }));
+  return checks.sort((a, b) => b.weight - a.weight);
+}
+
+// what the AI gets: the measures, then the question. The storyboard goes with it as a picture.
+function videoFacts(v, checks, link) {
+  const lines = [T("Here are measures of my video, made by a tool:"),
+    "- " + T("Length {length}, {w} \u00D7 {h}, {n} shots. First cut at {cut} seconds.", { length: mmss(v.duration), w: v.w, h: v.h, n: v.shots.length, cut: sec1(v.cuts.length ? v.cuts[0] : v.end) })];
+  if (link) lines.push("- " + T("Its title is {title}. People watch {sec} seconds of it on average, {share}% of its length.", { title: quote(link.name), sec: whole(link.watched / 100 * v.duration), share: pct(link.watched) }));
+  for (const c of checks) lines.push("- " + c.name + (c.pass ? ": " + T("yes") + ". " : ": " + T("no") + ". ") + c.text);
+  return lines.join("\n");
+}
+function videoReport(v, link) {
+  const checks = judgeVideo(v), failed = checks.filter(c => !c.pass), passed = checks.filter(c => c.pass);
+  const board = { checks, tiles: [], wheels: [], score: scoreOf(checks), days: 0 };
+  const facts = videoFacts(v, checks, link);
+  const rules = T("Be concrete and blunt. Do not invent anything you cannot see. If the video is animated or made with AI, tell me what to change in the scene or in the image prompt instead of on a film set.");
+  const ideas = [
+    { kind: N("hook"), title: T("Three stronger openings for this video"), why: T("The first 3 seconds decide whether people stay. The storyboard goes with this prompt."),
+      prompt: facts + "\n\n" + T("The attached picture is the storyboard of the video, one frame for each shot, with its time. Write 3 new openings of 3 seconds, using shots I already have. For each one: the frame to start on and why it stops a thumb, the first words said, the on-screen text (six words at most), the sound on the first frame, and where to cut. Then tell me which one to try first.") + "\n\n" + rules },
+    { kind: N("director"), title: T("A director's notes on every shot"), why: T("Light, camera angle and framing need eyes. An AI that reads pictures can judge them from the storyboard."),
+      prompt: facts + "\n\n" + T("The attached picture is the storyboard of the video, one frame for each shot, with its time. Act as a director of photography and an editor. Go through it shot by shot in a table: the time, the light (where it comes from, what is lost in shadow, the fix), the camera (shot size, height, angle, and a better one if there is one), the framing (where the eye goes, empty space, what the app's buttons hide at the bottom and on the right), and keep, fix or cut. Then list the three weakest shots with exactly how to redo each one, any two neighbouring shots that look too much alike, and a new shot order that holds people longer.") + "\n\n" + rules }
+  ];
+  const kept = passed.filter(c => c.weight >= 65)[0] || passed[0];
+  const findings = failed.slice(0, kept ? 2 : 3).map(c => ({ kind: N("fix"), text: c.text })).concat(kept ? [{ kind: N("keep"), text: kept.text }] : []);
+  const todo = failed.map(c => c.todo).filter(Boolean);
+  return {
+    platform: "video", range: "", video: v, link: link || null, theme: clip(v.name.replace(/\.[a-z0-9]{2,4}$/i, "") || T("Your video"), 60), themeLabel: T("Your video"),
+    note: T("{length}, {w} \u00D7 {h}, {n} shots.", { length: mmss(v.duration), w: v.w, h: v.h, n: v.shots.length }),
+    bars: [], findings, thin: false, board, ideas, strategist: "",
+    todo: (todo.length ? todo.slice(0, 3) : [T("Nothing to repair. Try one of the three openings below on your next video.")]),
+    foot: T("Measured inside your browser from the video itself. These are rules of thumb, not laws: a dark or slow shot can be a choice.") + (v.duration > v.end ? " " + T("Cuts were read on the first {n} seconds.", { n: v.end }) : "") + (v.sound ? "" : " " + T("The sound was not checked: the file is too large, or this browser cannot read its sound.")),
+    full: { metric: "", findings: failed.map(c => ({ kind: N("fix"), text: c.text })).concat(passed.map(c => ({ kind: N("keep"), text: c.text }))), todo, boards: [], pins: [], pinCount: 0, videos: [], cols: {}, daily: [], days: [], week: null, formats: null }
+  };
+}
+
+// every shot in one picture, with its time: to look at, to save, and to hand to an AI
+function storyboard(v) {
+  const cols = v.w >= v.h ? 4 : 6, rows = Math.ceil(v.picks.length / cols), pw = v.picks[0].canvas.width, ph = v.picks[0].canvas.height, gap = 10, bar = 30;
+  const c = document.createElement("canvas");
+  c.width = cols * (pw + gap) + gap; c.height = rows * (ph + bar + gap) + gap;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0E1428"; g.fillRect(0, 0, c.width, c.height);
+  g.font = "600 19px Arial, sans-serif"; g.textBaseline = "middle";
+  v.picks.forEach((p, i) => {
+    const x = gap + (i % cols) * (pw + gap), y = gap + Math.floor(i / cols) * (ph + bar + gap);
+    g.drawImage(p.canvas, x, y);
+    g.fillStyle = "#FFFFFF";
+    g.fillText(mmss(p.t) + "." + Math.floor(p.t * 10 % 10) + (p.shot ? "   " + sec1(p.shot.to - p.shot.from) + " s" : ""), x + 4, y + ph + bar / 2 + 1);
+  });
+  return c;
+}
+function storyCard(report) {
+  const v = report.video;
+  const c = card(T("Your video, shot by shot"), T("Each picture is one shot, with its time and its length. Read it from left to right: two neighbours that look the same are a cut nobody notices."), true);
+  c.append(el("p", "label", T("The first 3 seconds, as a stranger sees them")));
+  const lead = el("div", "lead");
+  for (const f of v.lead) { const one = el("figure"); f.canvas.setAttribute("aria-hidden", "true"); one.append(f.canvas, el("figcaption", "", T("{n} s", { n: sec1(f.t) }))); lead.append(one); }
+  c.append(lead, el("p", "hint", T("Cover the title and look at these pictures only. If you cannot say what the video is about, a stranger cannot either.")));
+  c.append(el("p", "label", T("Every shot, by its length")));
+  // the shots as a line: the width of each block is its length
+  const line = el("div", "shotline");
+  line.setAttribute("role", "img");
+  line.setAttribute("aria-label", T("{length}, {w} \u00D7 {h}, {n} shots.", { length: mmss(v.duration), w: v.w, h: v.h, n: v.shots.length }));
+  v.shots.forEach((s, i) => {
+    const b = el("i", s.luma < 42 && s.high < 150 ? "dark" : i % 2 ? "b" : "a");
+    b.style.flexGrow = String(Math.max(.1, s.to - s.from));
+    line.append(b);
+  });
+  const stop = report.link && report.link.watched > 0 ? report.link.watched / 100 * v.duration : 0;
+  const wrap = el("div", "shotwrap");
+  wrap.append(line);
+  if (stop && stop < v.end) { const pin = el("span", "stop"); pin.style.left = (stop / v.end * 100).toFixed(1) + "%"; wrap.append(pin); }
+  c.append(wrap);
+  if (stop && stop < v.duration) {
+    const box = el("div", "leave"), words = el("div");
+    const shot = v.shots.find(s => stop >= s.from && stop < s.to) || null;
+    words.append(el("b", "", T("People watch {sec} seconds on average, {share}% of it.", { sec: whole(stop), share: pct(report.link.watched) })));
+    words.append(el("p", "", T("This is what is on screen at {time}. Put your next strong moment just before it: a turn in the story, a new place, a question.", { time: mmss(stop) })
+      + (shot && shot.to - shot.from > 3 ? " " + T("That shot lasts {n} seconds: shorten it first.", { n: sec1(shot.to - shot.from) }) : "")));
+    // the same attention, on a tighter cut
+    if (report.link.watched < 50 && v.duration <= SHORT_MAX && stop >= 8) {
+      const tight = Math.ceil(stop * 2 / 5) * 5;
+      if (tight < v.duration * .85) words.append(el("p", "", T("Try a cut of {tight} seconds instead of {long}: if people stay the same {sec} seconds, that is {share}% of the video instead of {now}%.", { tight, long: whole(v.duration), sec: whole(stop), share: pct(stop / tight * 100), now: pct(report.link.watched) })));
+    }
+    const holder = el("div", "frame");
+    box.append(holder, words);
+    c.append(box);
+    if (report.file) pictureAt(report.file, stop).then(pic => { if (pic) holder.append(pic); else holder.remove(); });
+  }
+  const board = storyboard(v);
+  const scroll = el("div", "story");
+  board.setAttribute("role", "img");
+  board.setAttribute("aria-label", T("Your video, shot by shot"));
+  scroll.append(board);
+  c.append(scroll);
+  const save = el("button", "no-print", T("Save the storyboard"));
+  save.type = "button";
+  save.addEventListener("click", () => {
+    count("storyboard-saved");
+    const a = el("a");
+    a.download = "storyboard.jpg"; a.href = board.toDataURL("image/jpeg", .88);
+    document.body.append(a); a.click(); a.remove();
+  });
+  const row = el("p", "story-save");
+  row.append(save);
+  c.append(row, el("p", "hint", T("Attach this picture to the prompts below, in an AI that reads images.")));
+  return c;
+}
+
+// two videos or more read in the same visit: their measures next to each other
+const compared = [];
+function sideBySide(made) {
+  const v = made.video, key = v.name + v.size, old = compared.findIndex(x => x.key === key);
+  const row = { key, name: made.link ? made.link.name : made.theme, v, link: made.link };
+  if (old >= 0) compared[old] = row; else compared.push(row);
+  if (compared.length < 2) return null;
+  const list = compared.slice(-4), box = el("div", "side"), wrap = el("div", "scroll"), table = el("table"), headRow = el("tr"), tbody = el("tbody");
+  headRow.append(el("th", "", ""));
+  for (const x of list) { const th = el("th", "", clip(x.name, 34)); th.scope = "col"; headRow.append(th); }
+  const rows = [
+    [T("Watched"), x => (x.link ? pctText(x.link.watched) : "\u2013")],
+    [T("Cuts in the first 3 seconds"), x => String(x.v.cuts.filter(c => c <= 3).length)],
+    [T("Average shot"), x => T("{n} s", { n: sec1(x.v.end / x.v.shots.length) })],
+    [T("Longest shot"), x => T("{n} s", { n: sec1(Math.max(...x.v.shots.map(s => s.to - s.from))) })],
+    [T("Silences"), x => (x.v.sound ? T("{n} s", { n: sec1(x.v.sound.gaps.reduce((t, g) => t + g.to - g.from, 0)) }) : "\u2013")],
+    [T("Loudness"), x => (x.v.sound ? T("{n} dB", { n: sec1(x.v.sound.level).replace("-", "\u2212") }) : "\u2013")],
+    [T("Brightness"), x => pctText(x.v.shots.reduce((t, s) => t + s.luma * (s.to - s.from), 0) / x.v.end / 255 * 100)]
+  ];
+  for (const [name, read] of rows) {
+    const tr = el("tr");
+    tr.append(el("td", "", name));
+    for (const x of list) tr.append(el("td", "", read(x)));
+    tbody.append(tr);
+  }
+  const thead = el("thead"); thead.append(headRow);
+  table.append(thead, tbody); wrap.append(table);
+  box.append(el("h3", "", T("Your videos side by side")), el("p", "hint", T("Look at the lines where the best one differs from the others: that is what to copy.")), wrap);
+  return box;
+}
+
+// the place in a full report where a video can be dropped
+let lastVideo = null;         // the last video read, so the roadmap can use what it showed
+let kept = null;              // the same video, kept for a change of language
+function videoCard(report) {
+  const list = report.platform === "youtube" ? report.full.videos.filter(v => v.watched > 0 && v.dur > 0) : [];
+  const c = card(T("Check the video itself"), T("Numbers say that people leave. The picture says why. Drop one of your videos and its opening, light, cuts, framing and sound are measured here. It is not uploaded."), true);
+  c.id = "video-card";
+  const zone = el("div", "videodrop no-print"), input = el("input"), label = el("label", "button", T("Choose a video")), msg = el("p", "msg"), out = el("div", "videoout");
+  input.type = "file"; input.id = "video-file"; input.accept = "video/*,.mp4,.mov,.webm,.m4v";
+  label.htmlFor = "video-file";
+  msg.setAttribute("role", "status");
+  zone.append(input, label, msg);
+  const show = (v, file) => {
+    // which one it is: the same length, then the same number in the title and in the file name
+    const numbers = t => (t.replace(/\.[a-z0-9]{2,4}$/i, "").match(/\d+/g) || []).map(Number);
+    let near = list.filter(x => Math.abs(x.dur - v.duration) <= 2);
+    if (near.length > 1) { const inName = numbers(v.name); near = near.filter(x => { const own = numbers(x.name); return own.length && inName.includes(own[own.length - 1]); }); }
+    const draw = link => {
+      out.textContent = "";
+      const made = videoReport(v, link);
+      made.file = file;
+      lastVideo = { made, report };
+      if (list.length) {
+        const pick = el("select"), ask = el("label", "which", T("Which of your videos is it?"));
+        pick.append(new Option(T("None of these"), ""));
+        for (const x of list.slice(0, 50)) pick.append(new Option(clip(x.name, 60) + " (" + mmss(x.dur) + ")", x.id || x.name));
+        pick.value = link ? link.id || link.name : "";
+        pick.addEventListener("change", () => draw(list.find(x => (x.id || x.name) === pick.value) || null));
+        ask.append(pick);
+        out.append(ask);
+      }
+      const side = sideBySide(made);
+      if (side) out.append(side);
+      out.append(...videoCards(made));
+      for (const n of out.querySelectorAll(".wheel")) settle(n.parentNode);
+      const old = document.getElementById("roadmap-card"), next = roadmapCard(report);
+      if (old && next) { old.replaceWith(next); settle(next); next.classList.add("reveal"); }
+    };
+    draw(near.length === 1 ? near[0] : null);
+  };
+  const take = async file => {
+    if (!file) return;
+    if (!isVideoFile(file)) { say(msg, T("That is not a video. Choose an .mp4, .mov or .webm file."), "err"); return; }
+    label.classList.add("busy"); input.disabled = true;
+    try {
+      const v = await watchVideo(file, part => say(msg, T("Watching your video: {n}%", { n: Math.round(part * 100) })));
+      count("video-checked");
+      say(msg, "");
+      kept = { v, file, from: lastFile };
+      show(v, file);
+    } catch (error) { count("video-not-read"); say(msg, T("This browser cannot open that video. Export it as an .mp4 (H.264) and try again."), "err"); }
+    label.classList.remove("busy"); input.disabled = false;
+  };
+  input.addEventListener("change", () => { const f = input.files[0]; input.value = ""; take(f); });
+  for (const type of ["dragenter", "dragover"]) zone.addEventListener(type, event => { event.preventDefault(); zone.classList.add("over"); });
+  for (const type of ["dragleave", "drop"]) zone.addEventListener(type, event => { event.preventDefault(); zone.classList.remove("over"); });
+  zone.addEventListener("drop", event => take(event.dataTransfer.files[0]));
+  if (compared.length === 0 && list.length) zone.append(el("p", "fine", T("Check your best one and your weakest one: the two are then compared line by line.")));
+  c.append(zone, out);
+  if (kept && lastFile && kept.from === lastFile) setTimeout(() => show(kept.v, kept.file), 0);
+  return c;
+}
+// the pieces of a video report, laid inside the card above
+function videoCards(made) {
+  const parts = [];
+  const head = el("div", "score-card"), left = el("div");
+  if (made.board.score) left.append(scoreBox(made.board, true));
+  head.append(left, checkList(made.board, true));
+  parts.push(head, storyCard(made));
+  const list = el("ul", "ideas");
+  for (const idea of made.ideas) list.append(ideaNode(idea, "li"));
+  parts.push(list, el("p", "hint", made.foot));
+  return parts;
+}
+
 // ---- the page itself moves a little ----
 const progress = el("div", "progress");
 progress.setAttribute("aria-hidden", "true");
@@ -3550,6 +4185,8 @@ function renderFull(report) {
   }
   if (report.before) { const c = compareCard(report, report.before); if (c) grid.append(c); }
   { const c = roadmapCard(report); if (c) grid.append(c); }
+  if (report.video) grid.append(storyCard(report));
+  else if (!report.thin) grid.append(videoCard(report));
   if (board && board.tiles.length) {
     const c = card(T("Every number, explained"), T("Worked out from your export only. The rates compare your own boards or videos with each other, not with other accounts."), true);
     c.append(tileGrid(board));
@@ -3562,9 +4199,8 @@ function renderFull(report) {
     for (const idea of report.ideas) list.append(ideaNode(idea, "li"));
     c.append(list);
     grid.append(c);
-    const all = card(T("One prompt with all your numbers"), T("For a longer conversation: it turns your AI into a strategist that knows your account."), true);
-    all.append(promptBlock(report.strategist));
-    grid.append(all);
+    const all = !report.strategist ? null : card(T("One prompt with all your numbers"), T("For a longer conversation: it turns your AI into a strategist that knows your account."), true);
+    if (all) { all.append(promptBlock(report.strategist)); grid.append(all); }
   }
 
   if (f.boards.length) {
@@ -3638,7 +4274,7 @@ function renderFull(report) {
   }
 
   if (f.formats) {
-    const c = card(T("Short videos against long ones"), T("Short means a minute or less."), true);
+    const c = card(T("Short videos against long ones"), T("Short means 3 minutes or less."), true);
     const wrap = el("div", "scroll");
     const table = el("table");
     const headRow = el("tr");
@@ -3650,7 +4286,7 @@ function renderFull(report) {
     const thead = el("thead");
     thead.append(headRow);
     const tbody = el("tbody");
-    for (const [name, g] of [[T("A minute or less"), f.formats.short], [T("Longer"), f.formats.long]]) {
+    for (const [name, g] of [[T("3 minutes or less"), f.formats.short], [T("Longer"), f.formats.long]]) {
       const tr = el("tr");
       tr.append(el("td", "", name), el("td", "", String(g.n)), el("td", "", whole(g.views)), el("td", "", whole(g.avg)));
       if (f.cols.subs) tr.append(el("td", "", fmt1(g.subs)));
@@ -3728,7 +4364,7 @@ function renderFull(report) {
 
   for (const c of grid.children) alive(c);
   fullSection.append(grid);
-  fullSection.append(el("p", "full-foot", T("Worked out inside your browser from your export file. Nothing was uploaded.")));
+  fullSection.append(el("p", "full-foot", report.video ? report.foot : T("Worked out inside your browser from your export file. Nothing was uploaded.")));
   fullSection.hidden = false;
 }
 
@@ -3854,11 +4490,11 @@ function render(report, isSample) {
     sheet.append(list);
   }
 
-  sheet.append(el("p", "label", T("This month")));
+  sheet.append(el("p", "label", report.video ? T("Do this first") : T("This month")));
   const todo = el("ul", "todo");
   for (const t of report.todo) todo.append(el("li", "", t));
   sheet.append(todo);
-  if (report.ideas && report.ideas.length) {
+  if (!report.video && report.ideas && report.ideas.length) {
     sheet.append(el("p", "label", T("Create next")));
     sheet.append(ideaNode(report.ideas[0]));
   }
@@ -3897,10 +4533,11 @@ async function readFile(file) {
     const report = await loadReport(file);
     lastFile = file;
     report.before = recall(report);
-    if (report.platform !== platform) setPlatform(report.platform, true);
+    lastVideo = null;
+    if (!report.video && report.platform !== platform) setPlatform(report.platform, true);
     current = report;
     failures = 0;
-    count(report.platform === "youtube" ? "youtube-file-dropped" : "file-dropped");
+    count(report.video ? "video-checked" : report.platform === "youtube" ? "youtube-file-dropped" : "file-dropped");
     openPage(() => {
       render(report, false);
       if (isOpen()) renderFull(report); else fullSection.hidden = true;
@@ -3911,6 +4548,7 @@ async function readFile(file) {
       : isOpen() ? T("Your report is ready, with the full one under it.")
       : T("Your short report is ready. The full one is one step away, at the foot of the report."), "ok");
   } catch (error) {
+    if (isVideoFile(file)) { count("video-not-read"); say(dropMsg, T("This browser cannot open that video. Export it as an .mp4 (H.264) and try again."), "err"); return; }
     count("file-not-recognised");
     const why = error && error.message;
     say(dropMsg,
