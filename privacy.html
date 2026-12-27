@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- © 2026 BoardScope. All rights reserved. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,53 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #E8ECF3; --sheet: #FFFFFF; --ink: #131A2E; --muted: #56607A; --line: #C9D0DF;
-  --accent: #2B45F5; --accent-ink: #FFFFFF; --good: #12805A; --bad: #C2334A;
-  --display: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
-  --body: "Schibsted Grotesk", "Segoe UI", Helvetica, Arial, sans-serif;
-  --mono: "Spline Sans Mono", "Cascadia Mono", Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0E1322; --sheet: #182037; --ink: #E9EDF8; --muted: #9AA5C2; --line: #2E395A;
-    --accent: #8898FF; --accent-ink: #0E1322; --good: #4FD1A1; --bad: #FF8296;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0E1322; --sheet: #182037; --ink: #E9EDF8; --muted: #9AA5C2; --line: #2E395A;
-  --accent: #8898FF; --accent-ink: #0E1322; --good: #4FD1A1; --bad: #FF8296;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; }
-.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-a { color: var(--accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.bar { padding: 22px 0; }
-.wordmark { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
-.wordmark b { color: var(--accent); font-weight: inherit; }
-.logo { height: 46px; width: auto; flex: none; fill: none; stroke: var(--ink); stroke-width: 38; stroke-linejoin: round; }
-h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
-h1 { font-weight: 800; font-size: clamp(36px, 6vw, 56px); line-height: 1; letter-spacing: -.03em; margin-top: 28px; }
-.date { font-family: var(--mono); font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 16px; }
-.short { margin-top: 30px; padding: 22px 24px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
-.short ul { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 6px; }
-h2 { font-weight: 700; font-size: 24px; letter-spacing: -.02em; margin-top: 44px; }
-p { margin: 12px 0 0; max-width: 40em; }
-form { margin-top: 20px; max-width: 520px; display: grid; gap: 12px; }
-label { font-size: 14px; font-weight: 700; display: grid; gap: 8px; }
-input, textarea { font: inherit; font-weight: 400; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 10px; padding: 13px 16px; width: 100%; }
-textarea { min-height: 90px; resize: vertical; }
-button { font: inherit; font-weight: 700; cursor: pointer; justify-self: start; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 10px; padding: 14px 22px; }
-.msg { font-size: 15px; font-weight: 700; min-height: 1.5em; margin: 0; }
-.msg.ok { color: var(--good); }
-.msg.err { color: var(--bad); }
-footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 40px; font-size: 14px; color: var(--muted); }
-</style>
+<style>:root{--bg: #E8ECF3;--sheet: #FFFFFF;--ink: #131A2E;--muted: #56607A;--line: #C9D0DF;--accent: #2B45F5;--accent-ink: #FFFFFF;--good: #12805A;--bad: #C2334A;--display: "Bricolage Grotesque","Arial Narrow",Arial,sans-serif;--body: "Schibsted Grotesk","Segoe UI",Helvetica,Arial,sans-serif;--mono: "Spline Sans Mono","Cascadia Mono",Consolas,monospace}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg: #0E1322;--sheet: #182037;--ink: #E9EDF8;--muted: #9AA5C2;--line: #2E395A;--accent: #8898FF;--accent-ink: #0E1322;--good: #4FD1A1;--bad: #FF8296;color-scheme: dark}}:root[data-theme="dark"]{--bg: #0E1322;--sheet: #182037;--ink: #E9EDF8;--muted: #9AA5C2;--line: #2E395A;--accent: #8898FF;--accent-ink: #0E1322;--good: #4FD1A1;--bad: #FF8296;color-scheme: dark}*{box-sizing: border-box}html{-webkit-text-size-adjust: 100%}body{margin: 0;background: var(--bg);color: var(--ink);font-family: var(--body);font-size: 17px;line-height: 1.6}.wrap{max-width: 760px;margin: 0 auto;padding: 0 24px}a{color: var(--accent)}:focus-visible{outline: 3px solid var(--accent);outline-offset: 3px;border-radius: 4px}.bar{padding: 22px 0}.wordmark{font-family: var(--display);font-weight: 800;font-size: 22px;letter-spacing: -.02em;display: inline-flex;align-items: center;gap: 9px;color: var(--ink);text-decoration: none}.wordmark b{color: var(--accent);font-weight: inherit}.logo{height: 46px;width: auto;flex: none;fill: none;stroke: var(--ink);stroke-width: 38;stroke-linejoin: round}h1,h2{font-family: var(--display);text-wrap: balance;margin: 0}h1{font-weight: 800;font-size: clamp(36px,6vw,56px);line-height: 1;letter-spacing: -.03em;margin-top: 28px}.date{font-family: var(--mono);font-size: 12.5px;letter-spacing: .05em;text-transform: uppercase;color: var(--muted);margin-top: 16px}.short{margin-top: 30px;padding: 22px 24px;background: var(--sheet);border: 1px solid var(--line);border-radius: 8px}.short ul{margin: 8px 0 0;padding-left: 1.1em;display: grid;gap: 6px}h2{font-weight: 700;font-size: 24px;letter-spacing: -.02em;margin-top: 44px}p{margin: 12px 0 0;max-width: 40em}form{margin-top: 20px;max-width: 520px;display: grid;gap: 12px}label{font-size: 14px;font-weight: 700;display: grid;gap: 8px}input,textarea{font: inherit;font-weight: 400;color: var(--ink);background: var(--sheet);border: 1.5px solid var(--ink);border-radius: 10px;padding: 13px 16px;width: 100%}textarea{min-height: 90px;resize: vertical}button{font: inherit;font-weight: 700;cursor: pointer;justify-self: start;color: var(--accent-ink);background: var(--accent);border: 0;border-radius: 10px;padding: 14px 22px}.msg{font-size: 15px;font-weight: 700;min-height: 1.5em;margin: 0}.msg.ok{color: var(--good)}.msg.err{color: var(--bad)}footer{border-top: 1px solid var(--line);margin-top: 64px;padding: 26px 0 40px;font-size: 14px;color: var(--muted)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -106,14 +61,14 @@ footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 40
     <p>After you pay, your browser keeps the payment reference so the full report stays open. That reference stays on your device.</p>
 
     <h2>Counting visits</h2>
-    <p>We count how many people open the page, how many drop a file or a video, how many of those videos could not be read, how many save a storyboard, how many open the full report (that number is shown on the site as the count of free full reports left), how many send a review, how many go to the payment page and how many copy a prompt. This is done with GoatCounter, a counting service that sets no cookies, does not keep your IP address and cannot tell who you are. Nothing from your file is counted, only the fact that a file was dropped. The prompts are written inside your browser and BoardScope sends nothing to any AI. The totals are stored on GoatCounter's servers in Germany and Finland.</p>
+    <p>We count how many people open the page, how many drop a file or a video, how many connect a Pinterest account, how many of those videos could not be read, how many save a storyboard, how many open the full report (that number is shown on the site as the count of free full reports left), how many send a review, how many go to the payment page and how many copy a prompt. This is done with GoatCounter, a counting service that sets no cookies, does not keep your IP address and cannot tell who you are. Nothing from your file is counted, only the fact that a file was dropped. The prompts are written inside your browser and BoardScope sends nothing to any AI. The totals are stored on GoatCounter's servers in Germany and Finland.</p>
 
     <h2>Other services this site relies on</h2>
     <p>The site is hosted on GitHub Pages, and its typefaces are loaded from Google Fonts. Like any web host, both receive your IP address when your browser asks for the page. We have no access to those records and we do not use them.</p>
 
     <h2>Connecting a Pinterest account</h2>
-    <p>This is not open yet. When it opens, you will sign in on Pinterest's own page, and BoardScope will never see your password. It will ask for read-only access to your account name, your boards, your pins and their statistics, and it will use them once, to build your report.</p>
-    <p>BoardScope will not post, edit or delete anything on your account. It will not keep your Pinterest data or the access key after the report is built, and it will not sell or share them. You will be able to remove the access at any time in your Pinterest settings, in the list of apps you have approved.</p>
+    <p>This is being tested and is not open to everyone yet. You sign in on Pinterest's own page, and BoardScope never sees your password. It asks for read-only access to your account name, your boards, your pins and their statistics, and it uses them once, to build your report. They pass through a small server that we run on Cloudflare, which hands them to your browser and keeps nothing.</p>
+    <p>BoardScope does not post, edit or delete anything on your account. It does not keep your Pinterest data or the access key after the report is built, and it does not sell or share them. You can remove the access at any time in your Pinterest settings, in the list of apps you have approved.</p>
 
     <h2>Your rights</h2>
     <p>You can ask to see, correct or delete what we hold about you, which is at most your email address and your review. If you live in the European Union you can also complain to your data protection authority. In France that is the CNIL.</p>
@@ -132,44 +87,13 @@ footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 40
   </main>
 
   <footer>
-    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest, YouTube or Google. <a href="./">Back to the check-up</a>
+    BoardScope is an independent project. It is not affiliated with, sponsored by or endorsed by Pinterest, YouTube or Google. <a href="./">Back to the check-up</a><br>
+    © 2026 BoardScope. All rights reserved.
   </footer>
 </div>
 
-<script>
-const FORM_ENDPOINT = "https://formspree.io/f/xwlbabkl";
-const form = document.getElementById("request");
-const email = document.getElementById("email");
-const note = document.getElementById("note");
-const msg = document.getElementById("request-msg");
-
-function say(text, kind) {
-  msg.textContent = text;
-  msg.className = "msg" + (kind ? " " + kind : "");
-}
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const value = email.value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    say("That email address looks incomplete. Check it and try again.", "err");
-    email.focus();
-    return;
-  }
-  say("Sending...");
-  try {
-    const response = await fetch(FORM_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ email: value, type: "privacy request", message: note.value.trim() })
-    });
-    if (!response.ok) throw new Error("bad status");
-    form.reset();
-    say("Request sent. It will be handled within 30 days.", "ok");
-  } catch (error) {
-    say("That did not go through. Check your connection and try again.", "err");
-  }
-});
-</script>
+<script>const FORM_ENDPOINT="https://formspree.io/f/xwlbabkl";const form=document.getElementById("request");const email=document.getElementById("email");const note=document.getElementById("note");const msg=document.getElementById("request-msg");function say(text,kind){msg.textContent=text;msg.className="msg"+(kind?" "+kind:"");}
+form.addEventListener("submit",async(event)=>{event.preventDefault();const value=email.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){say("That email address looks incomplete. Check it and try again.","err");email.focus();return;}
+say("Sending...");try{const response=await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:value,type:"privacy request",message:note.value.trim()})});if(!response.ok)throw new Error("bad status");form.reset();say("Request sent. It will be handled within 30 days.","ok");}catch(error){say("That did not go through. Check your connection and try again.","err");}});</script>
 </body>
 </html>
