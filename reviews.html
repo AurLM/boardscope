@@ -76,7 +76,7 @@ if(ok)return;var note=document.createElement("p");note.setAttribute("role","aler
         <input id="review-name" name="name" type="text" maxlength="40" autocomplete="given-name">
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
         <button type="submit" data-t="reviews.send">Send my review</button>
-        <p class="fine" data-t="reviews.fine">We read every review before it appears on this page, with the first name you gave.</p>
+        <p class="fine" data-t="reviews.fine">Log in first and your review appears at once, with the first name you gave.</p>
         <p class="msg" id="review-msg" role="status" aria-live="polite"></p>
       </form>
     </section>
@@ -85,7 +85,7 @@ if(ok)return;var note=document.createElement("p");note.setAttribute("role","aler
       <p class="avg" id="review-avg" hidden></p>
       <div class="reviewlist" id="review-list"></div>
       <p class="intro" id="review-none" data-t="reviews.none">No reviews yet. Yours can be the first.</p>
-      <p class="fine rules" data-t="reviews.rules">Reviews are read before they appear, shown newest first and never edited. We cannot check that the author used BoardScope. Nobody is paid or rewarded for a review.</p>
+      <p class="fine rules" data-t="reviews.rules">A review appears at once when its author is logged in and has made a report here, whatever the rating. The others, and those with a link, a contact detail or an insult, are read first. Newest first, never edited, one per person. Nobody is paid or rewarded for a review.</p>
     </section>
 
   </main>
@@ -123,9 +123,10 @@ by.textContent=[String(r.name||"").trim()||ID("reviews.anon","Anonymous"),when].
 if(reviewForm){const starInputs=[...document.querySelectorAll("#stars input")];const paint=n=>{for(const input of starInputs)input.parentElement.classList.toggle("on",Number(input.value)<=n);};const chosen=()=>Number((starInputs.find(input=>input.checked)||{value:0}).value);for(const input of starInputs){input.addEventListener("change",()=>paint(chosen()));input.parentElement.addEventListener("pointerenter",()=>paint(Number(input.value)));input.parentElement.addEventListener("pointerleave",()=>paint(chosen()));}
 const text=document.getElementById("review-text"),name=document.getElementById("review-name"),msg=document.getElementById("review-msg");const say=(words,kind)=>{msg.textContent=words;msg.className="msg"+(kind?" "+kind:"");};reviewForm.addEventListener("submit",async event=>{event.preventDefault();if(reviewForm.elements._gotcha.value)return;const stars=chosen(),words=text.value.trim();if(!stars){say(ID("reviews.err.stars","Choose a rating from 1 to 5."),"err");starInputs[4].focus();return;}
 if(words.length<3){say(ID("reviews.err.text","Write a few words first."),"err");text.focus();return;}
-say(T("Sending..."));let sent=false;try{const response=await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({type:"review",stars,message:words,name:name.value.trim(),language:LANG})});sent=response.ok;}catch(error){}
+say(T("Sending..."));let sent=false,posted=false;try{const headers={"Content-Type":"application/json","Accept":"application/json"};let key="";try{key=localStorage.getItem("boardscope-session")||"";}catch(error){}
+if(key)headers.Authorization="Bearer "+key;const response=await fetch(FORM_ENDPOINT,{method:"POST",headers,body:JSON.stringify({type:"review",stars,message:words,name:name.value.trim(),language:LANG})});sent=response.ok;if(sent)posted=(await response.json()).posted===true;}catch(error){}
 if(!sent){say(T("That did not go through. Check your connection and try again."),"err");return;}
-reviewForm.reset();paint(0);say(ID("reviews.thanks","Thank you. Your review is with us."),"ok");try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"review-sent",title:"review-sent",event:true});}catch(error){}});drawReviews();fetch("reviews.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{reviews=list;drawReviews();}).catch(()=>{});}
+reviewForm.reset();paint(0);say(posted?ID("reviews.posted","Thank you. Your review is on this page now."):ID("reviews.thanks","Thank you. Your review is with us."),"ok");if(posted)loadReviews();try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"review-sent",title:"review-sent",event:true});}catch(error){}});const loadReviews=()=>fetch(FORM_ENDPOINT.replace("/write","/reviews"),{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():{}).then(answer=>{if(Array.isArray(answer.reviews)){reviews=answer.reviews;drawReviews();}}).catch(()=>{});drawReviews();loadReviews();}
 const COUNTER_CODE="aurl";if(COUNTER_CODE){window.goatcounter={path:location.pathname};const counter=document.createElement("script");counter.async=true;counter.src="https://gc.zgo.at/count.js";counter.dataset.goatcounter="https://"+COUNTER_CODE+".goatcounter.com/count";document.head.append(counter);}
 if(COUNTER_CODE&&FREE_OFFER){fetch("https://"+COUNTER_CODE+".goatcounter.com/counter/"+encodeURIComponent("full-report-opened")+".json",{cache:"no-store"}).then(response=>response.ok||response.status===404?response.json():null).then(data=>{const taken=data?parseInt(String(data.count).replace(/[^0-9]/g,""),10):NaN;if(Number.isFinite(taken)){spotsTaken=taken;applyStatic();}}).catch(()=>{});}</script>
 </body>
